@@ -5,29 +5,29 @@ const CURRENCY = "$";           // e.g. "RWF ", "£", "€"
 const SIZES = ["XS", "S", "M", "L", "XL", "XXL"];
 
 const PRODUCTS = [
-  { id: "set-black",   cat: "set",    name: "Studded Zip Set — Black",   price: 120, img: "images/set-black.jpg",            tag: "Bestseller" },
-  { id: "set-orange",  cat: "set",    name: "Studded Zip Set — Orange",  price: 120, img: "images/set-orange.jpg",           tag: "New" },
-  { id: "set-green",   cat: "set",    name: "Washed Zip Set — Lime",     price: 110, img: "images/set-green.jpg",            tag: "New" },
-  { id: "ts-white",    cat: "tracksuit", name: "LOMMIE Apparel Tracksuit — White", price: 95, img: "images/tracksuit-white.png", tag: "New" },
-  { id: "ts-red",      cat: "tracksuit", name: "LOMMIE Apparel Tracksuit — Red",   price: 95, img: "images/tracksuit-red.png",   tag: "New" },
-  { id: "ts-pink",     cat: "tracksuit", name: "LOMMIE Apparel Tracksuit — Pink",  price: 95, img: "images/tracksuit-pink.png",  tag: "New" },
-  { id: "ts-blue",     cat: "tracksuit", name: "LOMMIE Apparel Tracksuit — Blue",  price: 95, img: "images/tracksuit-blue.png",  tag: "New" },
-  { id: "hd-black",    cat: "hoodie", name: "Studded Zip Hoodie — Black", price: 75, img: "images/hoodie-black-studded.jpg" },
-  { id: "hd-orange",   cat: "hoodie", name: "Studded Zip Hoodie — Orange", price: 75, img: "images/hoodie-orange-studded.jpg" },
-  { id: "hd-green",    cat: "hoodie", name: "Washed Zip Hoodie — Lime",  price: 70,  img: "images/hoodie-green.jpg" },
-  { id: "tee-fear",    cat: "tee",    name: "Fear No Evil Tee",          price: 40,  img: "images/tee-fear-no-evil.jpg",     tag: "Faith" },
-  { id: "tee-heaven",  cat: "tee",    name: "Heaven / Philippians Tee",  price: 40,  img: "images/tee-heaven.jpg",           tag: "Faith" },
+  { id: "set-black", acc: "#ff1f7a",   cat: "set",    name: "Studded Zip Set — Black",   price: 120, img: "images/set-black.jpg",            tag: "Bestseller" },
+  { id: "set-orange", acc: "#ff6a13",  cat: "set",    name: "Studded Zip Set — Orange",  price: 120, img: "images/set-orange.jpg",           tag: "New" },
+  { id: "set-green", acc: "#6fd11c",   cat: "set",    name: "Washed Zip Set — Lime",     price: 110, img: "images/set-green.jpg",            tag: "New" },
+  { id: "ts-white", acc: "#f4f4f4",    cat: "tracksuit", name: "LOMMIE Apparel Tracksuit — White", price: 95, img: "images/tracksuit-white.png", tag: "New" },
+  { id: "ts-red", acc: "#e0141f",      cat: "tracksuit", name: "LOMMIE Apparel Tracksuit — Red",   price: 95, img: "images/tracksuit-red.png",   tag: "New" },
+  { id: "ts-pink", acc: "#ff1f86",     cat: "tracksuit", name: "LOMMIE Apparel Tracksuit — Pink",  price: 95, img: "images/tracksuit-pink.png",  tag: "New" },
+  { id: "ts-blue", acc: "#1a5cff",     cat: "tracksuit", name: "LOMMIE Apparel Tracksuit — Blue",  price: 95, img: "images/tracksuit-blue.png",  tag: "New" },
+  { id: "hd-black", acc: "#ff1f7a",    cat: "hoodie", name: "Studded Zip Hoodie — Black", price: 75, img: "images/hoodie-black-studded.jpg" },
+  { id: "hd-orange", acc: "#ff6a13",   cat: "hoodie", name: "Studded Zip Hoodie — Orange", price: 75, img: "images/hoodie-orange-studded.jpg" },
+  { id: "hd-green", acc: "#6fd11c",    cat: "hoodie", name: "Washed Zip Hoodie — Lime",  price: 70,  img: "images/hoodie-green.jpg" },
+  { id: "tee-fear", acc: "#f2c200",    cat: "tee",    name: "Fear No Evil Tee",          price: 40,  img: "images/tee-fear-no-evil.jpg",     tag: "Faith" },
+  { id: "tee-heaven", acc: "#f2c200",  cat: "tee",    name: "Heaven / Philippians Tee",  price: 40,  img: "images/tee-heaven.jpg",           tag: "Faith" },
 ];
 
 // Hero colourways: each recolours the band. bg = band colour, ink = text on it.
 const HERO = [
-  { name: "Black",  bg: "#141416", ink: "#ffffff", swatch: "#111", product: "set-black" },
-  { name: "Orange", bg: "#ff6a13", ink: "#0a0a0b", swatch: "#ff6a13", product: "set-orange" },
-  { name: "Lime",   bg: "#6fd11c", ink: "#0a0a0b", swatch: "#6fd11c", product: "set-green" },
-  { name: "White",  bg: "#ecebe8", ink: "#0a0a0b", swatch: "#f4f4f4", product: "ts-white" },
-  { name: "Red",    bg: "#c8101b", ink: "#ffffff", swatch: "#c8101b", product: "ts-red" },
-  { name: "Pink",   bg: "#ff1f86", ink: "#0a0a0b", swatch: "#ff1f86", product: "ts-pink" },
-  { name: "Blue",   bg: "#0a49e0", ink: "#ffffff", swatch: "#0a49e0", product: "ts-blue" },
+  { name: "Black", glow: ["#ff1f7a", "#3a2cff"],  bg: "#141416", ink: "#ffffff", swatch: "#111", product: "set-black" },
+  { name: "Orange", glow: ["#ffd23f", "#ff1f7a"], bg: "#ff6a13", ink: "#0a0a0b", swatch: "#ff6a13", product: "set-orange" },
+  { name: "Lime", glow: ["#e6ff4a", "#00c2a8"],   bg: "#6fd11c", ink: "#0a0a0b", swatch: "#6fd11c", product: "set-green" },
+  { name: "White", glow: ["#ff9ec7", "#9ecbff"],  bg: "#ecebe8", ink: "#0a0a0b", swatch: "#f4f4f4", product: "ts-white" },
+  { name: "Red", glow: ["#ff7a3d", "#7a00ff"],    bg: "#c8101b", ink: "#ffffff", swatch: "#c8101b", product: "ts-red" },
+  { name: "Pink", glow: ["#ffd1e8", "#ff6a13"],   bg: "#ff1f86", ink: "#0a0a0b", swatch: "#ff1f86", product: "ts-pink" },
+  { name: "Blue", glow: ["#39d5ff", "#a12bff"],   bg: "#0a49e0", ink: "#ffffff", swatch: "#0a49e0", product: "ts-blue" },
 ];
 // Words shown in the hero for each kind of product
 const HERO_COPY = {
@@ -54,6 +54,8 @@ function renderHero() {
   const h = HERO[heroIdx], p = byId[h.product];
   document.documentElement.style.setProperty("--band", h.bg);
   document.documentElement.style.setProperty("--band-ink", h.ink);
+  document.documentElement.style.setProperty("--glow", h.glow[0]);
+  document.documentElement.style.setProperty("--glow2", h.glow[1]);
   const img = $("#heroImg");
   const swap = () => { img.src = p.img; img.alt = "LOMMIE " + p.name; img.style.opacity = 1; };
   if (firstHero) { firstHero = false; swap(); } else { img.style.opacity = 0; setTimeout(swap, 180); }
@@ -75,11 +77,14 @@ $("#swatches").addEventListener("click", e => {
   if (!b || +b.dataset.i === heroIdx) return;
   heroIdx = +b.dataset.i;
   if (RM) return renderHero();
-  // a slanted band of the new colour sweeps across; the page switches underneath it
-  const wp = $("#wipe");
-  wp.style.setProperty("--w", HERO[heroIdx].bg);
-  wp.classList.remove("run"); void wp.offsetWidth; wp.classList.add("run");
-  setTimeout(renderHero, 360);
+  // the new colour grows out of the swatch you tapped as a circle, then the page switches underneath it
+  const rv = $("#reveal"), hr = $("#top").getBoundingClientRect(), br = b.getBoundingClientRect();
+  rv.style.setProperty("--w", HERO[heroIdx].bg);
+  rv.style.setProperty("--x", br.left + br.width / 2 - hr.left + "px");
+  rv.style.setProperty("--y", br.top + br.height / 2 - hr.top + "px");
+  rv.classList.remove("run"); void rv.offsetWidth; rv.classList.add("run");
+  clearTimeout(rv._t);
+  rv._t = setTimeout(() => { renderHero(); rv.classList.remove("run"); }, 620);
 });
 $("#sizes").innerHTML = SIZES.map(s => `<button class="size" aria-pressed="false">${s}</button>`).join("");
 $("#sizes").addEventListener("click", e => {
@@ -97,10 +102,14 @@ $("#heroAdd").addEventListener("click", () => {
 let filter = "all";
 function renderGrid() {
   $("#grid").innerHTML = PRODUCTS.filter(p => filter === "all" || p.cat === filter).map((p, i) => `
-    <article class="card" data-reveal style="--d:${i % 4}">
+    <article class="card" data-reveal style="--d:${i % 4};--acc:${p.acc}">
       <div class="card-img">
         <img src="${p.img}" alt="${p.name}" loading="lazy" ${p.cat === "tee" ? 'style="object-position:top"' : ""}>
         ${p.tag ? `<span class="tag mono">${p.tag}</span>` : ""}
+        <div class="quick" role="group" aria-label="Quick add ${p.name}">
+          <span class="mono">Quick add</span>
+          <div>${["S", "M", "L", "XL"].map(sz => `<button class="qs mono" data-id="${p.id}" data-size="${sz}">${sz}</button>`).join("")}</div>
+        </div>
       </div>
       <div class="card-body">
         <h3>${p.name}</h3>
@@ -118,8 +127,45 @@ function setFilter(f) {
   renderGrid();
 }
 $("#filters").addEventListener("click", e => { const b = e.target.closest(".filter"); if (b) setFilter(b.dataset.filter); });
-$("#grid").addEventListener("click", e => { const b = e.target.closest(".add"); if (b) addToBag(b.dataset.id, "M", b.closest(".card").querySelector("img")); });
+$("#grid").addEventListener("click", e => {
+  const b = e.target.closest(".add, .qs"); if (!b) return;
+  addToBag(b.dataset.id, b.dataset.size || "M", b.closest(".card").querySelector("img"));
+});
 document.querySelectorAll("[data-jump]").forEach(a => a.addEventListener("click", () => { setFilter(a.dataset.jump); nav.classList.remove("open"); }));
+
+// lookbook strip
+const LOOKS = ["set-black", "ts-red", "set-orange", "ts-blue", "set-green", "ts-pink", "hd-black", "ts-white", "hd-orange"];
+const strip = $("#lookStrip");
+strip.innerHTML = LOOKS.map((id, i) => {
+  const p = byId[id];
+  return `<figure class="look-item" style="--acc:${p.acc}"><img src="${p.img}" alt="${p.name}" loading="lazy" draggable="false">
+    <figcaption><span class="mono">${String(i + 1).padStart(2, "0")}</span>${p.name}</figcaption></figure>`;
+}).join("");
+// arrows glide to the next / previous photo (animated by hand so it works with snapping)
+function stepLook(dir) {
+  const items = [...strip.children], pad = parseFloat(getComputedStyle(strip).scrollPaddingLeft) || 0;
+  const now = strip.scrollLeft, max = strip.scrollWidth - strip.clientWidth;
+  const stops = items.map(it => Math.min(max, it.offsetLeft - strip.offsetLeft - pad));
+  const target = dir > 0 ? (stops.find(p => p > now + 4) ?? max) : ([...stops].reverse().find(p => p < now - 4) ?? 0);
+  if (RM) { strip.scrollLeft = target; return; }
+  const from = now, t0 = performance.now(), dur = 550;
+  strip.style.scrollSnapType = "none";
+  cancelAnimationFrame(strip._raf);
+  const tick = t => {
+    const k = Math.min(1, (t - t0) / dur), e = 1 - (1 - k) ** 3;
+    strip.scrollLeft = from + (target - from) * e;
+    if (k < 1) strip._raf = requestAnimationFrame(tick); else strip.style.scrollSnapType = "";
+  };
+  strip._raf = requestAnimationFrame(tick);
+}
+$("#lookPrev").onclick = () => stepLook(-1);
+$("#lookNext").onclick = () => stepLook(1);
+strip.addEventListener("keydown", e => { if (e.key === "ArrowRight") stepLook(1); if (e.key === "ArrowLeft") stepLook(-1); });
+// drag with the mouse (touch already swipes natively)
+let drag = null;
+strip.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") return; drag = { x: e.clientX, left: strip.scrollLeft, moved: false }; strip.classList.add("dragging"); });
+addEventListener("pointermove", e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 3) drag.moved = true; strip.scrollLeft = drag.left - dx; });
+addEventListener("pointerup", () => { if (!drag) return; drag = null; strip.classList.remove("dragging"); });
 
 ["#dots1", "#dots2"].forEach(s => $(s).innerHTML = COLOURWAYS.map(c => `<i style="background:${c}"></i>`).join(""));
 
@@ -177,6 +223,28 @@ if (!RM) root.classList.add("motion");
 // hero panel items come in one after another
 [...document.querySelector(".hero-panel").children].forEach((c, i) => c.style.setProperty("--k", i));
 
+// headings rise in letter by letter
+function splitLetters(el) {
+  let n = 0;
+  const walk = node => [...node.childNodes].forEach(c => {
+    if (c.nodeType === 3) {
+      const frag = document.createDocumentFragment();
+      c.textContent.split(/(\s+)/).forEach(part => {
+        if (!part) return;
+        if (/^\s+$/.test(part)) return frag.append(" ");
+        const w = document.createElement("span"); w.className = "w";
+        [...part].forEach(ch => { const s = document.createElement("span"); s.className = "ch"; s.style.setProperty("--c", n++); s.textContent = ch; w.append(s); });
+        frag.append(w);
+      });
+      c.replaceWith(frag);
+    } else walk(c);
+  });
+  el.setAttribute("aria-label", el.textContent);
+  walk(el);
+  el.classList.add("split");
+}
+if (!RM) document.querySelectorAll(".sec-head h2, .faith-copy h2").forEach(splitLetters);
+
 function animateTitle() {
   const h = $("#heroTitle");
   h.classList.remove("go"); void h.offsetWidth; h.classList.add("go");
@@ -220,13 +288,13 @@ measure(); addEventListener("resize", measure); document.fonts?.ready.then(measu
 
 // custom cursor
 const cur = FINE && !RM ? $("#cursor") : null;
-let mx = -100, my = -100, cx = -100, cy = -100;
+let mx = innerWidth / 2, my = innerHeight / 2, cx = -100, cy = -100;
+if (FINE) addEventListener("pointermove", e => { mx = e.clientX; my = e.clientY; });
 if (cur) {
   cur.hidden = false;
-  addEventListener("pointermove", e => { mx = e.clientX; my = e.clientY; });
   document.addEventListener("pointerover", e => {
-    const zone = e.target.closest(".card-img, .hero-media, .colourways figure, .faith-imgs");
-    const label = zone && !e.target.closest("button, a") ? (zone.classList.contains("hero-media") ? "Drop 01" : "Lommie") : "";
+    const zone = e.target.closest(".card-img, .hero-media, .colourways figure, .faith-imgs, .look-item");
+    const label = zone && !e.target.closest("button, a") ? (zone.classList.contains("hero-media") ? "Drop 01" : zone.classList.contains("look-item") ? "Drag" : "Lommie") : "";
     cur.classList.toggle("big", !!label);
     cur.dataset.label = label;
   });
@@ -234,6 +302,8 @@ if (cur) {
 
 // one loop for everything that follows scroll or the mouse
 const heroWord = $("#heroWord");
+const stageEl = FINE ? $("#stage") : null;
+let tiltX = 0, tiltY = 0;
 let lastY = scrollY, vel = 0;
 function frame() {
   const y = scrollY, dy = y - lastY; lastY = y;
@@ -245,9 +315,17 @@ function frame() {
     if (t.x > 0) t.x -= t.half;
     t.el.style.transform = `translate3d(${t.x}px,0,0)`;
   });
-  if (y < innerHeight * 1.5) heroWord.style.transform = `translate3d(${-y * .3}px,0,0)`;
+  if (y < innerHeight * 1.5) heroWord.style.transform = `translate3d(0,${y * .25}px,0) scale(${1 + y * .0004})`;
   if (Math.abs(dy) > 3 && !nav.classList.contains("open") && !document.body.classList.contains("bag-open"))
     nav.classList.toggle("hide", dy > 0 && y > 400);
+  if (stageEl && y < innerHeight) {
+    const r = stageEl.getBoundingClientRect();
+    const tx = Math.max(-1, Math.min(1, (my - r.top - r.height / 2) / r.height));
+    const ty = Math.max(-1, Math.min(1, (mx - r.left - r.width / 2) / r.width));
+    tiltX += (-tx * 9 - tiltX) * .08; tiltY += (ty * 12 - tiltY) * .08;
+    stageEl.style.setProperty("--tx", tiltX.toFixed(2) + "deg");
+    stageEl.style.setProperty("--ty", tiltY.toFixed(2) + "deg");
+  }
   if (cur) { cx += (mx - cx) * .18; cy += (my - cy) * .18; cur.style.transform = `translate3d(${cx}px,${cy}px,0)`; }
   requestAnimationFrame(frame);
 }
@@ -260,6 +338,8 @@ if (FINE && !RM) {
     const r = box.getBoundingClientRect();
     box.style.setProperty("--ry", ((e.clientX - r.left) / r.width - .5) * 16 + "deg");
     box.style.setProperty("--rx", -((e.clientY - r.top) / r.height - .5) * 16 + "deg");
+    box.style.setProperty("--mx", (e.clientX - r.left) + "px");
+    box.style.setProperty("--my", (e.clientY - r.top) + "px");
   });
   $("#grid").addEventListener("pointerout", e => {
     const c = e.target.closest(".card");

@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LOMMIE — Streetwear</title>
-<meta name="claude:search" content="An online storefront for the LOMMIE streetwear brand. Shoppers pick a colourway of the featured studded zip set, choose a size, browse sets, tracksuits, hoodies and faith tees, and add them to a bag. Dark page with a flame-letter logo, bold colour bands and product photos, like a streetwear drop shop.">
+<meta name="claude:search" content="An online storefront for the LOMMIE streetwear brand. Shoppers pick a colourway of the featured studded zip set, choose a size, browse sets, tracksuits, hoodies and faith tees, and add them to a bag. Dark page with a flame-letter logo, tall condensed headlines, glowing colour auras, a swipeable lookbook and product photos, like a streetwear drop shop.">
 
 <meta name="description" content="LOMMIE streetwear. Washed zip sets, studded hoodies and faith tees.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
@@ -43,11 +43,19 @@
 
 <!-- HERO: the featured drop. Colour swatches recolour the whole band. -->
 <header class="hero" id="top">
-  <div class="wipe" id="wipe" aria-hidden="true"></div>
-  <div class="hero-word" id="heroWord" aria-hidden="true">LOMMIE</div>
-  <div class="hero-media">
-    <img id="heroImg" src="images/set-black.jpg" alt="LOMMIE studded zip set in black">
-    <span class="hero-counter mono" id="heroCounter">01 / 07</span>
+  <div class="reveal" id="reveal" aria-hidden="true"></div>
+  <img class="hero-word" id="heroWord" src="images/logo.png" alt="" aria-hidden="true">
+  <div class="hero-stage" id="stage">
+    <div class="aura" aria-hidden="true"><i></i><i></i></div>
+    <div class="hero-media">
+      <img id="heroImg" src="images/set-black.jpg" alt="LOMMIE studded zip set in black">
+      <span class="hero-counter mono" id="heroCounter">01 / 07</span>
+      <div class="spin" aria-hidden="true">
+        <svg viewBox="0 0 120 120"><defs><path id="spinPath" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs>
+          <text><textPath href="#spinPath" textLength="274" lengthAdjust="spacing">DROP 01 ✦ LOMMIE ✦ NEW IN ✦</textPath></text></svg>
+        <span>✦</span>
+      </div>
+    </div>
   </div>
   <div class="hero-panel">
     <span class="mono">Drop 01 — New in</span>
@@ -114,6 +122,20 @@
   </div>
 </section>
 
+<section id="look">
+  <div class="sec-head" data-reveal>
+    <div>
+      <span class="mono" style="color:var(--muted)">Lookbook — drag or swipe</span>
+      <h2>Worn loud</h2>
+    </div>
+    <div class="look-nav">
+      <button class="arrow" id="lookPrev" aria-label="Previous look">←</button>
+      <button class="arrow" id="lookNext" aria-label="Next look">→</button>
+    </div>
+  </div>
+  <div class="look-strip" id="lookStrip" tabindex="0" aria-label="Lookbook photos"></div>
+</section>
+
 <div class="faith" id="faith" data-reveal>
   <div class="faith-copy">
     <span class="mono">The faith line</span>
@@ -148,6 +170,7 @@
     </div>
   </div>
   <div class="legal mono"><span>© <span id="yr"></span> LOMMIE</span><span>Streetwear · Faith · Colour</span></div>
+  <div class="foot-giant-wrap" data-reveal><img class="foot-giant" src="images/logo.png" alt="" aria-hidden="true"></div>
 </footer>
 
 <div class="scrim" id="scrim"></div>
