@@ -24,7 +24,7 @@ const HERO = [
   { name: "Black",  bg: "#141416", ink: "#ffffff", swatch: "#111", product: "set-black" },
   { name: "Orange", bg: "#ff6a13", ink: "#0a0a0b", swatch: "#ff6a13", product: "set-orange" },
   { name: "Lime",   bg: "#6fd11c", ink: "#0a0a0b", swatch: "#6fd11c", product: "set-green" },
-  { name: "White",  bg: "#ecebe8", ink: "#0a0a0b", swatch: "#f4f4f4", product: "ts-white" },
+  { name: "White",  bg: "#ffffff", ink: "#0a0a0b", swatch: "#f4f4f4", product: "ts-white" },
   { name: "Red",    bg: "#c8101b", ink: "#ffffff", swatch: "#c8101b", product: "ts-red" },
   { name: "Pink",   bg: "#ff1f86", ink: "#0a0a0b", swatch: "#ff1f86", product: "ts-pink" },
   { name: "Blue",   bg: "#0a49e0", ink: "#ffffff", swatch: "#0a49e0", product: "ts-blue" },
@@ -52,8 +52,11 @@ let heroIdx = 0, heroSize = null;
 let firstHero = true;
 function renderHero() {
   const h = HERO[heroIdx], p = byId[h.product];
-  document.documentElement.style.setProperty("--band", h.bg);
-  document.documentElement.style.setProperty("--band-ink", h.ink);
+  // the tilted card behind the photo takes the colourway's colour and swings to the other side
+  const stage = $("#stage");
+  stage.style.setProperty("--card", h.bg);
+  stage.style.setProperty("--rot", heroIdx % 2 ? "7deg" : "-7deg");
+  if (!firstHero) { stage.classList.remove("swap"); void stage.offsetWidth; stage.classList.add("swap"); }
   const img = $("#heroImg");
   const swap = () => { img.src = p.img; img.alt = "LOMMIE " + p.name; img.style.opacity = 1; };
   if (firstHero) { firstHero = false; swap(); } else { img.style.opacity = 0; setTimeout(swap, 180); }
@@ -74,12 +77,7 @@ $("#swatches").addEventListener("click", e => {
   const b = e.target.closest(".swatch");
   if (!b || +b.dataset.i === heroIdx) return;
   heroIdx = +b.dataset.i;
-  if (RM) return renderHero();
-  // a slanted band of the new colour sweeps across; the page switches underneath it
-  const wp = $("#wipe");
-  wp.style.setProperty("--w", HERO[heroIdx].bg);
-  wp.classList.remove("run"); void wp.offsetWidth; wp.classList.add("run");
-  setTimeout(renderHero, 360);
+  renderHero();
 });
 $("#sizes").innerHTML = SIZES.map(s => `<button class="size" aria-pressed="false">${s}</button>`).join("");
 $("#sizes").addEventListener("click", e => {
