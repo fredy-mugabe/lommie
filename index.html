@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOMMIE — Streetwear</title>
+<meta name="claude:search" content="An online storefront for the LOMMIE streetwear brand. Shoppers pick a colourway of the featured studded zip set, choose a size, browse sets, tracksuits, hoodies and faith tees, and add them to a bag. Dark page with a flame-letter logo, bold colour bands and product photos, like a streetwear drop shop.">
+
+<meta name="description" content="LOMMIE streetwear. Washed zip sets, studded hoodies and faith tees.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="glitch"><img src="images/logo.png" alt=""><i></i><i></i></div>
+  <div class="load-bar"><i></i></div>
+  <span class="mono">Drop 01 loading</span>
+</div>
+<div class="grain" aria-hidden="true"></div>
+<div class="cursor" id="cursor" hidden aria-hidden="true"></div>
+
+<div class="ticker mono" aria-hidden="true">
+  <div class="ticker-track" id="ticker"></div>
+</div>
+
+<nav id="nav">
+  <div class="nav-links mono">
+    <a href="#shop">Shop</a>
+    <a href="#shop" data-jump="set">Sets</a>
+    <a href="#shop" data-jump="tracksuit">Tracksuits</a>
+    <a href="#shop" data-jump="hoodie">Hoodies</a>
+    <a href="#faith">Faith</a>
+  </div>
+  <a href="#top" aria-label="LOMMIE home"><img class="logo" src="images/logo.png" alt="LOMMIE"></a>
+  <div class="nav-right">
+    <button class="menu-btn mono" id="menuBtn" aria-expanded="false">Menu</button>
+    <button class="bag-btn mono" id="bagBtn">Bag <span id="bagCount">0</span></button>
+  </div>
+</nav>
+
+<!-- HERO: the featured drop. Colour swatches recolour the whole band. -->
+<header class="hero" id="top">
+  <div class="wipe" id="wipe" aria-hidden="true"></div>
+  <div class="hero-word" id="heroWord" aria-hidden="true">LOMMIE</div>
+  <div class="hero-media">
+    <img id="heroImg" src="images/set-black.jpg" alt="LOMMIE studded zip set in black">
+    <span class="hero-counter mono" id="heroCounter">01 / 07</span>
+  </div>
+  <div class="hero-panel">
+    <span class="mono">Drop 01 — New in</span>
+    <h1 id="heroTitle">Studded<br>Zip Set</h1>
+    <p class="lead" id="heroLead">Washed cropped zip hoodie with studded sleeves and a script LOMMIE chest hit, matched with wide-leg joggers. Built to be worn loud.</p>
+    <dl class="spec mono">
+      <div><dt>Includes</dt><dd>Zip hoodie + joggers</dd></div>
+      <div><dt>Colour</dt><dd id="heroColour">Black</dd></div>
+      <div><dt>Finish</dt><dd id="heroFinish">Vintage wash</dd></div>
+    </dl>
+    <div class="swatches" id="swatches" role="group" aria-label="Colour"></div>
+    <div class="sizes mono" id="sizes" role="group" aria-label="Size"></div>
+    <div class="price-row">
+      <span class="price" id="heroPrice"></span>
+      <span class="mono">Hoodie + pants</span>
+    </div>
+    <button class="cta" id="heroAdd">Add to bag</button>
+    <div class="hint mono" id="heroHint"></div>
+  </div>
+</header>
+
+<div class="bands" aria-hidden="true">
+  <div class="band b1"><div class="band-track"></div></div>
+  <div class="band b2"><div class="band-track"></div></div>
+</div>
+
+<section id="shop">
+  <div class="sec-head" data-reveal>
+    <div>
+      <span class="mono" style="color:var(--muted)">The collection</span>
+      <h2>Shop the drop</h2>
+    </div>
+    <div class="filters mono" id="filters" role="group" aria-label="Filter products">
+      <button class="filter" data-filter="all" aria-pressed="true">All</button>
+      <button class="filter" data-filter="set" aria-pressed="false">Sets</button>
+      <button class="filter" data-filter="tracksuit" aria-pressed="false">Tracksuits</button>
+      <button class="filter" data-filter="hoodie" aria-pressed="false">Hoodies</button>
+      <button class="filter" data-filter="tee" aria-pressed="false">Faith tees</button>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section id="colours" style="padding-top:0">
+  <div class="sec-head" data-reveal>
+    <div>
+      <span class="mono" style="color:var(--muted)">Seven ways to wear it</span>
+      <h2>Pick your colour</h2>
+    </div>
+  </div>
+  <div class="colourways">
+    <figure data-reveal>
+      <img src="images/hoodie-colourways.jpg" alt="LOMMIE zip hoodie in black, white, green, red, pink, orange and blue" loading="lazy">
+      <figcaption class="mono">Zip hoodie — 7 colourways
+        <div class="dots" id="dots1"></div>
+      </figcaption>
+    </figure>
+    <figure data-reveal style="--d:2">
+      <img src="images/tracksuit-colourways.jpg" alt="LOMMIE Apparel tracksuit in seven colours" loading="lazy">
+      <figcaption class="mono">LOMMIE Apparel tracksuit — 7 colourways
+        <div class="dots" id="dots2"></div>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<div class="faith" id="faith" data-reveal>
+  <div class="faith-copy">
+    <span class="mono">The faith line</span>
+    <h2>Walk with <em>heaven</em></h2>
+    <blockquote>"For to me, to live is Christ and to die is gain."<br>— Philippians 1:21</blockquote>
+    <p style="line-height:1.6">Oversized tees with full back prints. Scripture you can wear, made to start conversations.</p>
+    <a class="btn-dark" href="#shop" data-jump="tee">Shop faith tees</a>
+  </div>
+  <div class="faith-imgs">
+    <img src="images/tee-fear-no-evil.jpg" alt="White tee: Lord, I will fear no evil as I walk with you" loading="lazy">
+    <img src="images/tee-heaven.jpg" alt="White tees: Heaven print and Philippians 1:21 print" loading="lazy">
+  </div>
+</div>
+
+<footer>
+  <div class="foot">
+    <div>
+      <img class="logo" src="images/logo.png" alt="LOMMIE">
+      <p class="mono" style="margin-top:18px;color:var(--muted)">Get drop alerts first</p>
+      <form class="news" id="news">
+        <input type="email" required placeholder="your@email.com" aria-label="Email address">
+        <button>Join</button>
+      </form>
+    </div>
+    <div>
+      <h4 class="mono">Shop</h4>
+      <ul><li><a href="#shop" data-jump="set">Sets</a></li><li><a href="#shop" data-jump="tracksuit">Tracksuits</a></li><li><a href="#shop" data-jump="hoodie">Hoodies</a></li><li><a href="#shop" data-jump="tee">Faith tees</a></li></ul>
+    </div>
+    <div>
+      <h4 class="mono">Follow</h4>
+      <ul><li><a href="#">Instagram</a></li><li><a href="#">TikTok</a></li><li><a href="#">WhatsApp</a></li></ul>
+    </div>
+  </div>
+  <div class="legal mono"><span>© <span id="yr"></span> LOMMIE</span><span>Streetwear · Faith · Colour</span></div>
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Shopping bag">
+  <div class="drawer-head"><h3>Your bag</h3><button class="mono" id="closeBag">Close ✕</button></div>
+  <div class="bag-items" id="bagItems"></div>
+  <div class="drawer-foot">
+    <div class="row"><span>Subtotal</span><span id="subtotal"></span></div>
+    <button class="checkout" id="checkout">Checkout</button>
+  </div>
+</aside>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
