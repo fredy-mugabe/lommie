@@ -10,20 +10,32 @@ const DESC = {
   zip: ["Heavyweight washed fleece", "Paint splatter details", "Two-way metal zip", "Boxy fit — size up for extra room"],
   polo: ["Heavy cotton piqué", "Embroidered script logo", "Ribbed cuffs, button placket", "Regular fit"],
   tee: ["300 GSM heavy cotton", "Full back print and printed sleeves", "Oversized boxy fit", "Size down for a regular fit"],
-  set: ["Washed cropped zip hoodie + wide-leg joggers", "Script LOMMIE chest hit", "Sold as a full set"],
+  set: ["Heavyweight fleece hoodie + wide-leg joggers", "Script LOMMIE chest and leg hit", "Contrast piping seams", "Sold as a full set"],
+  pants: ["Lightweight nylon shell", "Oversized outline LOMMIE down the leg", "Elastic waist, wide straight leg", "Relaxed fit — true to size"],
   tracksuit: ["Zip jacket + matching joggers", "LOMMIE Apparel embroidery", "Garment dyed"],
   hoodie: ["Washed heavyweight fleece", "Script LOMMIE chest hit", "Cropped boxy fit"],
 };
 
 const PRODUCTS = [
+  // faith tees always come first
+  { id: "tee-walk-black", fill: true, cat: "tee", name: "Walk With You Tee",        colour: "Black", price: 45, imgs: ["images/tee-walk-black.jpg"], isNew: true },
+  { id: "tee-walk-white", fill: true, cat: "tee", name: "Walk With You Tee",        colour: "White", price: 45, imgs: ["images/tee-walk-white.jpg"], isNew: true },
+  { id: "tee-fear",       fill: true, cat: "tee", name: "Fear No Evil Tee",         colour: "White", price: 40, imgs: ["images/tee-fear-no-evil.jpg"] },
+  { id: "tee-heaven",     fill: true, cat: "tee", name: "Heaven / Philippians Tee", colour: "White", price: 40, imgs: ["images/tee-heaven.jpg"] },
   // new drop
-  { id: "knit-green", fill: true,     cat: "knit", name: "Fuzzy Knit Sweater",        colour: "Green", price: 85,  was: 110, imgs: ["images/knit-green-front.jpg", "images/knit-green-back.jpg"], isNew: true },
-  { id: "zip-red-fade",   cat: "zip",  name: "Faded Cropped Zip Hoodie",  colour: "Red",   price: 75,  was: 95,  imgs: ["images/zip-red-fade.jpg"], isNew: true },
-  { id: "zip-black-wash", cat: "zip",  name: "Washed Zip Hoodie",         colour: "Black", price: 75,  was: 95,  imgs: ["images/zip-black-wash.jpg"], isNew: true },
-  { id: "tee-walk-black", fill: true, cat: "tee",  name: "Walk With You Tee",         colour: "Black", price: 45,  imgs: ["images/tee-walk-black.jpg"], isNew: true },
-  { id: "zip-red",        cat: "zip",  name: "Washed Zip Hoodie",         colour: "Red",   price: 75,  imgs: ["images/zip-red.jpg"], isNew: true },
-  { id: "polo-black",     cat: "polo", name: "Long Sleeve Polo",          colour: "Black", price: 60,  imgs: ["images/polo-black.jpg"], isNew: true },
-  { id: "tee-walk-white", fill: true, cat: "tee",  name: "Walk With You Tee",         colour: "White", price: 45,  imgs: ["images/tee-walk-white.jpg"], isNew: true },
+  { id: "knit-green", fill: true, cat: "knit", name: "Fuzzy Knit Sweater", colour: "Green", price: 85, was: 110, imgs: ["images/knit-green-script.jpg", "images/knit-green-star.jpg"], isNew: true },
+  { id: "set-script-green",   fill: true, cat: "set", name: "Script Zip Set",    colour: "Green",   price: 110, imgs: ["images/set-script-green.jpg"], isNew: true },
+  { id: "set-script-black",   fill: true, cat: "set", name: "Script Zip Set",    colour: "Black",   price: 110, imgs: ["images/set-script-black.jpg"], isNew: true },
+  { id: "set-script-yellow",  fill: true, cat: "set", name: "Script Zip Set",    colour: "Yellow",  price: 110, imgs: ["images/set-script-yellow.jpg"], isNew: true },
+  { id: "set-script-mustard", fill: true, cat: "set", name: "Script Hoodie Set", colour: "Mustard", price: 105, imgs: ["images/set-script-mustard.jpg"], isNew: true },
+  { id: "pants-purple", fill: true, cat: "pants", name: "Outline Logo Track Pants", colour: "Purple", price: 55, imgs: ["images/pants-purple.jpg"], isNew: true },
+  { id: "pants-green",  fill: true, cat: "pants", name: "Outline Logo Track Pants", colour: "Green",  price: 55, imgs: ["images/pants-green.jpg"], isNew: true },
+  { id: "pants-black",  fill: true, cat: "pants", name: "Outline Logo Track Pants", colour: "Black",  price: 55, imgs: ["images/pants-black.jpg"], isNew: true },
+  { id: "pants-red",    fill: true, cat: "pants", name: "Outline Logo Track Pants", colour: "Red",    price: 55, imgs: ["images/pants-red.jpg"], isNew: true },
+  { id: "zip-red-fade",   cat: "zip",  name: "Faded Cropped Zip Hoodie", colour: "Red",   price: 75, was: 95, imgs: ["images/zip-red-fade.jpg", "images/zip-red-fade-back.jpg"], isNew: true },
+  { id: "zip-black-wash", cat: "zip",  name: "Washed Zip Hoodie",        colour: "Black", price: 75, was: 95, imgs: ["images/zip-black-wash.jpg"], isNew: true },
+  { id: "zip-red",        cat: "zip",  name: "Washed Zip Hoodie",        colour: "Red",   price: 75, imgs: ["images/zip-red.jpg"], isNew: true },
+  { id: "polo-black",     cat: "polo", name: "Long Sleeve Polo",         colour: "Black", price: 60, imgs: ["images/polo-black.jpg"], isNew: true },
   // drop 01
   { id: "set-black", fill: true,  cat: "set",       name: "Studded Zip Set",          colour: "Black",  price: 120, imgs: ["images/set-black.jpg"] },
   { id: "set-orange", fill: true, cat: "set",       name: "Studded Zip Set",          colour: "Orange", price: 120, imgs: ["images/set-orange.jpg"] },
@@ -35,21 +47,20 @@ const PRODUCTS = [
   { id: "hd-black", fill: true,   cat: "hoodie",    name: "Studded Zip Hoodie",       colour: "Black",  price: 75,  imgs: ["images/hoodie-black-studded.jpg"] },
   { id: "hd-orange", fill: true,  cat: "hoodie",    name: "Studded Zip Hoodie",       colour: "Orange", price: 75,  imgs: ["images/hoodie-orange-studded.jpg"] },
   { id: "hd-green", fill: true,   cat: "hoodie",    name: "Washed Zip Hoodie",        colour: "Lime",   price: 70,  imgs: ["images/hoodie-green.jpg"] },
-  { id: "tee-fear", fill: true,   cat: "tee",       name: "Fear No Evil Tee",         colour: "White",  price: 40,  imgs: ["images/tee-fear-no-evil.jpg"] },
-  { id: "tee-heaven", fill: true, cat: "tee",       name: "Heaven / Philippians Tee", colour: "White",  price: 40,  imgs: ["images/tee-heaven.jpg"] },
 ];
 
 const SIZES = ["S", "M", "L", "XL"];
 
 const CATEGORIES = [
-  ["all", "All"], ["new", "New in"], ["knit", "Knitwear"], ["zip", "Zip hoodies"], ["polo", "Polos"],
-  ["tee", "Tees"], ["set", "Sets"], ["tracksuit", "Tracksuits"], ["hoodie", "Hoodies"],
+  ["all", "All"], ["tee", "Faith tees"], ["new", "New in"], ["knit", "Knitwear"], ["zip", "Zip hoodies"], ["polo", "Polos"],
+  ["set", "Sets"], ["pants", "Pants"], ["tracksuit", "Tracksuits"], ["hoodie", "Hoodies"],
 ];
 
 // full-width slideshow at the top of the home page
 const SLIDES = [
-  { img: "images/knit-green-back.jpg", pos: "50% 38%", title: "Shop Here", sub: "The fuzzy knit — new in green", link: "#/p/knit-green" },
-  { img: "images/tee-walk-black.jpg",  pos: "50% 42%", title: "Walk With Faith", sub: "Lord, I will fear no evil", link: "#/shop?c=tee" },
+  { img: "images/tee-walk-black.jpg",   pos: "50% 42%", title: "Walk With Faith", sub: "Faith tees — Walk With You", link: "#/shop?c=tee" },
+  { img: "images/knit-green-star.jpg",  pos: "50% 38%", title: "Shop Here", sub: "The fuzzy knit — new in green", link: "#/p/knit-green" },
+  { img: "images/set-script-green.jpg", pos: "50% 45%", title: "Script Sets", sub: "Zip hoodie + joggers, four colours", link: "#/shop?c=set" },
   { img: "images/zip-red.jpg",         pos: "30% 45%", title: "Washed Red", sub: "Zip hoodies, sun-faded by hand", link: "#/shop?c=zip" },
 ];
 
@@ -126,7 +137,7 @@ function homeView() {
       <h2>Products</h2>
       <a class="link-line" href="#/shop" data-link>View all</a>
     </div>
-    <div class="grid">${PRODUCTS.filter(p => p.isNew).concat(PRODUCTS.filter(p => p.cat === "tee" && !p.isNew)).slice(0, 8).map(card).join("")}</div>
+    <div class="grid">${PRODUCTS.filter(p => p.cat === "tee" || p.isNew).slice(0, 12).map(card).join("")}</div>
   </section>
 
   <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee">
@@ -136,7 +147,7 @@ function homeView() {
   <section class="wrap block">
     <div class="block-head" data-reveal><h2>Collections</h2></div>
     <div class="collections">
-      ${[["knit", "Knitwear", "images/knit-green-front.jpg"], ["zip", "Zip Hoodies", "images/zip-black-wash.jpg"], ["tee", "Faith Tees", "images/tee-walk-white.jpg"]]
+      ${[["tee", "Faith Tees", "images/tee-walk-white.jpg"], ["set", "Script Sets", "images/set-script-yellow.jpg"], ["pants", "Track Pants", "images/pants-purple.jpg"]]
         .map(([c, t, img], i) => `
         <a class="coll" href="#/shop?c=${c}" data-reveal style="--d:${i}">
           <img src="${img}" alt="" loading="lazy">
@@ -160,7 +171,7 @@ function homeView() {
       <h2>Drop 01</h2>
       <a class="link-line" href="#/shop" data-link>View all</a>
     </div>
-    <div class="grid">${PRODUCTS.filter(p => !p.isNew).slice(0, 4).map(card).join("")}</div>
+    <div class="grid">${PRODUCTS.filter(p => !p.isNew && p.cat !== "tee").slice(0, 4).map(card).join("")}</div>
   </section>`;
 }
 
