@@ -138,10 +138,10 @@ svg { stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round
 .hero-word { position: absolute; z-index: -1; left: 0; bottom: -.1em; display: flex; white-space: nowrap; font-size: clamp(130px, 25vw, 440px); font-weight: 900; line-height: .8; letter-spacing: -.045em;
              color: transparent; -webkit-text-stroke: 1px rgba(255, 255, 255, .1); transform: translateX(var(--hx, 0)); }
 .hero-word span { padding-right: .2em; }
-.motion .hero-word { animation: drift 60s linear infinite; }
+.motion .hero-word { animation: drift 22s linear infinite; }
 @keyframes drift { to { translate: -50% 0; } }
 .hero-star { position: absolute; z-index: -1; height: clamp(320px, 48vw, 760px); right: 8%; top: 50%; translate: 0 -50%; opacity: .07; }
-.motion .hero-star { animation: spin 70s linear infinite; }
+.motion .hero-star { animation: spin 18s linear infinite; }
 @keyframes spin { to { rotate: 360deg; } }
 .hero-inner { display: grid; grid-template-columns: 1fr 1.08fr; align-items: center; gap: clamp(24px, 4vw, 64px); max-width: 1440px; margin: 0 auto; width: 100%;
               transform: translateY(calc(var(--py, 0px) * .35)); opacity: var(--fade, 1); }
@@ -171,7 +171,7 @@ svg { stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round
            transform: translateX(calc(var(--pos, 0) * 50%)) translateZ(calc(var(--abs, 0) * -150px)) rotateY(calc(var(--pos, 0) * -14deg)) rotate(calc(var(--pos, 0) * 4deg));
            opacity: calc(1 - var(--abs, 0) * .28); filter: brightness(calc(1 - var(--abs, 0) * .32));
            box-shadow: 0 40px 80px -30px rgba(0, 0, 0, .9), 0 0 0 1px rgba(255, 255, 255, .07);
-           transition: transform 1s var(--ease-io), opacity .8s, filter .8s, box-shadow .8s; }
+           transition: transform .7s var(--ease-io), opacity .5s, filter .5s, box-shadow .5s; }
 .st-card.on { box-shadow: 0 50px 110px -30px color-mix(in srgb, var(--accent) 55%, transparent), 0 0 0 1px rgba(255, 255, 255, .14); }
 .st-card.gone { opacity: 0; pointer-events: none; }
 .st-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
@@ -192,7 +192,7 @@ svg { stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round
 .st-arrow:active { transform: scale(.9); }
 .stage-progress { width: 170px; height: 2px; margin: 16px auto 0; background: rgba(255, 255, 255, .12); border-radius: 2px; overflow: hidden; }
 .stage-progress i { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
-.stage-progress i.run { animation: fill var(--slide-ms, 4800ms) linear forwards; }
+.stage-progress i.run { animation: fill var(--slide-ms, 2500ms) linear forwards; }
 .stage-progress i.paused { animation-play-state: paused; }
 @keyframes fill { to { transform: scaleX(1); } }
 .hero-scroll { position: absolute; left: var(--pad); bottom: 28px; display: flex; align-items: center; gap: 12px; font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }

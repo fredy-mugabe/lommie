@@ -283,7 +283,7 @@ document.addEventListener("click", e => {
 
 /* ---------- hero: 3D card stack ---------- */
 let heroTimer = 0, heroIdx = 0, heroPaused = false;
-const SLIDE_MS = 4800;
+const SLIDE_MS = 2500;
 const setAccent = c => root.style.setProperty("--accent", c);
 function showSlide(i) {
   const cards = $$("#stageCards .st-card"); if (!cards.length) return;
@@ -328,16 +328,14 @@ function startHero() {
   stage.addEventListener("click", e => { const b = e.target.closest("[data-step]"); if (b) showSlide(heroIdx + +b.dataset.step); });
   stage.addEventListener("keydown", e => { if (e.key === "ArrowLeft") showSlide(heroIdx - 1); if (e.key === "ArrowRight") showSlide(heroIdx + 1); });
   if (FINE) {
-    // tilt the stack toward the mouse; pause while hovering
+    // tilt the stack toward the mouse (it keeps rotating)
     stage.addEventListener("pointermove", e => {
       const r = cards.getBoundingClientRect();
       cards.style.setProperty("--ry", (((e.clientX - r.left) / r.width - .5) * 16).toFixed(2) + "deg");
       cards.style.setProperty("--rx", ((.5 - (e.clientY - r.top) / r.height) * 10).toFixed(2) + "deg");
     });
-    stage.addEventListener("pointerenter", () => { heroPaused = true; clearTimeout(heroTimer); $("#stProg").classList.add("paused"); });
     stage.addEventListener("pointerleave", () => {
       cards.style.setProperty("--rx", "0deg"); cards.style.setProperty("--ry", "0deg");
-      heroPaused = false; $("#stProg").classList.remove("paused"); showSlide(heroIdx + 1);
     });
   }
   // swipe on phones
