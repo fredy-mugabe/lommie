@@ -36,13 +36,14 @@ const CATEGORIES = [
   ["all", "All"], ["tee", "Faith tees"], ["new", "New in"], ["knit", "Knitwear"], ["hoodie", "Hoodies"], ["pants", "Track pants"],
 ];
 
-// full-width slideshow at the top of the home page
-const SLIDES = [
-  { img: "images/tee-walk-black.jpg",   pos: "50% 42%", title: "Walk With Faith", sub: "Faith tees — Walk With You", link: "#/shop?c=tee" },
-  { img: "images/knit-green-star.jpg",  pos: "50% 38%", title: "Shop Here", sub: "The fuzzy knit — new in green", link: "#/p/knit-green" },
-  { img: "images/hoodie-star-red.jpg",  pos: "50% 40%", title: "Star Hoodie", sub: "Faded red, washed by hand", link: "#/p/hoodie-star-red" },
-  { img: "images/pants-purple.jpg",     pos: "50% 55%", title: "Track Pants", sub: "Outline logo, four colours", link: "#/shop?c=pants" },
-];
+// products in the hero card stack, and the glow colour each one gives the page
+const HERO = ["tee-walk-black", "knit-green", "hoodie-star-red", "pants-purple", "tee-walk-white", "pants-green"];
+const DEFAULT_ACCENT = "#ff4d2e";
+const ACCENT = {
+  "tee-walk-black": "#b9b9c4", "tee-walk-white": "#e9dcbd", "tee-fear": "#d4d4d4", "tee-heaven": "#f1c25b",
+  "knit-green": "#3ddc3a", "hoodie-star-red": "#ff3b30",
+  "pants-purple": "#8b5cf6", "pants-green": "#22c55e", "pants-black": "#9ca3af", "pants-red": "#ef4444",
+};
 
 /* ============================================================ */
 
@@ -82,7 +83,7 @@ $("#curLabel").textContent = $("#mmCur span").textContent = currency;
 const absUrl = src => new URL(src, document.baseURI).href;
 const card = (p, i = 0) => `
   <a class="card" href="#/p/${p.id}" data-reveal style="--d:${i % 4}" data-id="${p.id}">
-    <div class="card-img${p.imgs[1] ? " has-alt" : ""}${p.fill ? " fill" : ""}${p.wide ? " wide" : ""}"${p.wide ? ` style="--bg:url(${absUrl(p.imgs[0])})"` : ""}>
+    <div class="card-img${p.imgs[1] ? " has-alt" : ""}${p.fill ? " fill" : ""}${p.wide ? " wide" : ""}"${p.wide ? ` style="--photo:url(${absUrl(p.imgs[0])})"` : ""}>
       <img class="main" src="${p.imgs[0]}" alt="${fullName(p)}" loading="lazy">
       ${p.imgs[1] ? `<img class="alt" src="${p.imgs[1]}" alt="" loading="lazy">` : ""}
       ${p.was ? `<span class="badge">Sale</span>` : p.isNew ? `<span class="badge badge-new">New</span>` : ""}
@@ -98,35 +99,51 @@ const app = $("#app");
 function homeView() {
   return `
   <section class="hero" id="hero" aria-label="Featured">
-    ${SLIDES.map((s, i) => `
-      <div class="slide${i === 0 ? " on" : ""}" data-i="${i}">
-        <img src="${s.img}" alt="" style="object-position:${s.pos}" ${i ? 'loading="lazy"' : ""}>
-      </div>`).join("")}
-    <div class="hero-shade"></div>
-    <div class="hero-copy">
-      <h1 id="heroTitle"></h1>
-      <p id="heroSub"></p>
-      <a class="btn btn-ghost" id="heroBtn" href="#/shop" data-link>Our Products</a>
+    <div class="hero-word" aria-hidden="true"><span>LOMMIE</span><span>LOMMIE</span></div>
+    <span class="mark hero-star" aria-hidden="true"></span>
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <span class="hero-tag"><i></i>Drop 02 — Kigali, Rwanda</span>
+        <h1 class="hero-title"><span class="w"><span style="--c:0">Worn</span></span> <span class="w"><span style="--c:1">with</span></span><br><span class="w"><span class="accent-word" style="--c:2">faith.</span></span></h1>
+        <p class="hero-lead">Heavy fabrics, washed colours and scripture you can wear. Made to start conversations.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-solid" href="#/shop" data-link>Shop the drop</a>
+          <a class="btn btn-line" href="#/shop?c=tee" data-link>Faith tees</a>
+        </div>
+      </div>
+      <div class="stage" id="stage">
+        <div class="stage-cards" id="stageCards">
+          ${HERO.map((id, i) => { const p = byId[id]; return `<a class="st-card${p.fill ? " fill" : ""}${p.wide ? " wide" : ""}" href="#/p/${id}" data-link data-i="${i}"${p.wide ? ` style="--photo:url(${absUrl(p.imgs[0])})"` : ""}><img src="${p.imgs[0]}" alt="${fullName(p)}"></a>`; }).join("")}
+        </div>
+        <div class="stage-bar">
+          <button class="st-arrow" data-step="-1" aria-label="Previous product"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <div class="stage-info">
+            <span class="st-count"><b id="stNum">01</b> / ${String(HERO.length).padStart(2, "0")}</span>
+            <strong id="stName"></strong>
+            <span id="stPrice" data-price="${HERO[0]}"></span>
+          </div>
+          <button class="st-arrow" data-step="1" aria-label="Next product"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+        <div class="stage-progress"><i id="stProg"></i></div>
+      </div>
     </div>
-    <div class="hero-dots" id="heroDots">
-      ${SLIDES.map((_, i) => `<button aria-label="Slide ${i + 1}" data-go="${i}"><i></i></button>`).join("")}
-    </div>
+    <a class="hero-scroll" href="#homeProducts" data-scroll>Scroll <span></span></a>
   </section>
 
-  <section class="wrap block">
-    <div class="block-head" data-reveal>
+  <section class="wrap block" id="homeProducts">
+    <div class="block-head" data-reveal data-ghost="DROP 02">
       <h2>Products</h2>
       <a class="link-line" href="#/shop" data-link>View all</a>
     </div>
     <div class="grid">${PRODUCTS.map(card).join("")}</div>
   </section>
 
-  <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee">
+  <div class="tape" aria-hidden="true"><div class="tape-back"></div><div class="marquee"><div class="marquee-track" id="marquee">
     ${Array.from({ length: 2 }, () => `<div class="marquee-set">${Array.from({ length: 6 }, () => `<span>LOMMIE</span><span class="mark"></span><span class="ital">worn with faith</span><span class="mark"></span>`).join("")}</div>`).join("")}
-  </div></div>
+  </div></div></div>
 
   <section class="wrap block">
-    <div class="block-head" data-reveal><h2>Collections</h2></div>
+    <div class="block-head" data-reveal data-ghost="WORN"><h2>Collections</h2></div>
     <div class="collections">
       ${[["tee", "Faith Tees", "images/tee-walk-white.jpg"], ["pants", "Track Pants", "images/pants-purple.jpg"], ["knit", "Fuzzy Knit", "images/knit-green-script.jpg"]]
         .map(([c, t, img], i) => `
@@ -139,7 +156,7 @@ function homeView() {
 
   <section class="faith" id="faith">
     <div class="faith-img" data-reveal><img src="images/tee-walk-black.jpg" alt="Walk With You Tee in black, back print" loading="lazy"></div>
-    <div class="faith-copy" data-reveal>
+    <div class="faith-copy" data-reveal data-ghost="FAITH">
       <span class="eyebrow">The faith collection</span>
       <blockquote id="verse" data-text="Lord. I will fear no evil as I walk with you…">Lord. I will fear no evil as I walk with you…</blockquote>
       <p>Oversized heavy tees with full back prints. Scripture you can wear, made to start conversations.</p>
@@ -154,7 +171,7 @@ function shopView(cat) {
   const label = (CATEGORIES.find(c => c[0] === cat) || CATEGORIES[0])[1];
   return `
   <section class="wrap block shop">
-    <div class="block-head" data-reveal>
+    <div class="block-head" data-reveal data-ghost="SHOP">
       <h1>${cat === "all" ? "Products" : label}</h1>
       <span class="muted">${list.length} products</span>
     </div>
@@ -176,7 +193,7 @@ function productView(p) {
   return `
   <section class="wrap pdp">
     <div class="gallery">
-      <div class="gallery-main${p.fill ? " fill" : ""}${p.wide ? " wide" : ""}" id="galMain"${p.wide ? ` style="--bg:url(${absUrl(p.imgs[0])})"` : ""}>
+      <div class="gallery-main${p.fill ? " fill" : ""}${p.wide ? " wide" : ""}" id="galMain"${p.wide ? ` style="--photo:url(${absUrl(p.imgs[0])})"` : ""}>
         ${p.imgs.map((src, i) => `<img src="${src}" alt="${fullName(p)}${i ? " — back" : ""}" class="${i === 0 ? "on" : ""}" ${i === 0 ? 'style="view-transition-name:product-img"' : ""}>`).join("")}
         ${p.imgs.length > 1 ? `<span class="pill" id="galCount">1 / ${p.imgs.length}</span>
           <button class="gal-arrow prev" aria-label="Previous photo" data-gal="-1"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -205,7 +222,7 @@ function productView(p) {
     </div>
   </section>
   <section class="wrap block">
-    <div class="block-head" data-reveal><h2>You may also like</h2></div>
+    <div class="block-head" data-reveal data-ghost="MORE"><h2>You may also like</h2></div>
     <div class="grid">${more.map(card).join("")}</div>
   </section>`;
 }
@@ -225,6 +242,7 @@ function render() {
   if (!location.hash.startsWith("#/") && location.hash) return;   // in-page anchors (#contact etc.)
   stopHero();
   const p = r.view === "product" ? byId[r.id] : null;
+  setAccent(p ? ACCENT[p.id] || DEFAULT_ACCENT : DEFAULT_ACCENT);
   app.innerHTML = r.view === "product" && p ? productView(p) : r.view === "shop" ? shopView(r.cat) : homeView();
   document.title = p ? `${fullName(p)} – LOMMIE` : r.view === "shop" ? "Shop – LOMMIE" : "LOMMIE — Streetwear";
   $$("[data-link]", $("#nav")).forEach(a => {
@@ -263,32 +281,69 @@ document.addEventListener("click", e => {
   }
 });
 
-/* ---------- hero slideshow ---------- */
-let heroTimer = 0, heroIdx = 0;
-const SLIDE_MS = 6000;
+/* ---------- hero: 3D card stack ---------- */
+let heroTimer = 0, heroIdx = 0, heroPaused = false;
+const SLIDE_MS = 4800;
+const setAccent = c => root.style.setProperty("--accent", c);
 function showSlide(i) {
-  const hero = $("#hero"); if (!hero) return;
-  heroIdx = (i + SLIDES.length) % SLIDES.length;
-  const s = SLIDES[heroIdx];
-  $$(".slide", hero).forEach(el => el.classList.toggle("on", +el.dataset.i === heroIdx));
-  $$("#heroDots button").forEach((b, k) => { b.classList.toggle("on", k === heroIdx); b.classList.toggle("done", k < heroIdx); });
-  const t = $("#heroTitle");
-  t.innerHTML = s.title.split(" ").map(w => `<span class="w"><span>${[...w].map((ch, k) => `<i style="--c:${k}">${ch}</i>`).join("")}</span></span>`).join(" ");
-  t.classList.remove("in"); void t.offsetWidth; t.classList.add("in");
-  $("#heroSub").textContent = s.sub;
-  $("#heroBtn").href = s.link;
+  const cards = $$("#stageCards .st-card"); if (!cards.length) return;
+  const n = cards.length;
+  heroIdx = (i + n) % n;
+  cards.forEach((c, k) => {
+    let pos = k - heroIdx;
+    if (pos > n / 2) pos -= n;
+    if (pos < -n / 2) pos += n;
+    const a = Math.abs(pos);
+    c.style.setProperty("--pos", pos);
+    c.style.setProperty("--abs", a);
+    c.classList.toggle("on", pos === 0);
+    c.classList.toggle("gone", a > 2);
+    c.tabIndex = pos === 0 ? 0 : -1;
+  });
+  const p = byId[HERO[heroIdx]];
+  $("#stNum").textContent = String(heroIdx + 1).padStart(2, "0");
+  const nm = $("#stName");
+  nm.textContent = fullName(p);
+  nm.classList.remove("in"); void nm.offsetWidth; nm.classList.add("in");
+  const pr = $("#stPrice");
+  pr.dataset.price = p.id;
+  pr.innerHTML = priceHTML(p);
+  setAccent(ACCENT[p.id] || DEFAULT_ACCENT);
+  const prog = $("#stProg");
+  prog.classList.remove("run"); void prog.offsetWidth;
+  if (!RM) prog.classList.add("run");
   clearTimeout(heroTimer);
-  if (!RM) heroTimer = setTimeout(() => showSlide(heroIdx + 1), SLIDE_MS);
+  if (!RM && !heroPaused) heroTimer = setTimeout(() => showSlide(heroIdx + 1), SLIDE_MS);
 }
 function startHero() {
   root.style.setProperty("--slide-ms", SLIDE_MS + "ms");
+  heroPaused = false;
   showSlide(0);
-  $("#heroDots").onclick = e => { const b = e.target.closest("[data-go]"); if (b) showSlide(+b.dataset.go); };
+  const stage = $("#stage"), cards = $("#stageCards");
+  // a side card turns to the front instead of opening the product
+  cards.addEventListener("click", e => {
+    const c = e.target.closest(".st-card");
+    if (c && !c.classList.contains("on")) { e.preventDefault(); e.stopPropagation(); showSlide(+c.dataset.i); }
+  }, true);
+  stage.addEventListener("click", e => { const b = e.target.closest("[data-step]"); if (b) showSlide(heroIdx + +b.dataset.step); });
+  stage.addEventListener("keydown", e => { if (e.key === "ArrowLeft") showSlide(heroIdx - 1); if (e.key === "ArrowRight") showSlide(heroIdx + 1); });
+  if (FINE) {
+    // tilt the stack toward the mouse; pause while hovering
+    stage.addEventListener("pointermove", e => {
+      const r = cards.getBoundingClientRect();
+      cards.style.setProperty("--ry", (((e.clientX - r.left) / r.width - .5) * 16).toFixed(2) + "deg");
+      cards.style.setProperty("--rx", ((.5 - (e.clientY - r.top) / r.height) * 10).toFixed(2) + "deg");
+    });
+    stage.addEventListener("pointerenter", () => { heroPaused = true; clearTimeout(heroTimer); $("#stProg").classList.add("paused"); });
+    stage.addEventListener("pointerleave", () => {
+      cards.style.setProperty("--rx", "0deg"); cards.style.setProperty("--ry", "0deg");
+      heroPaused = false; $("#stProg").classList.remove("paused"); showSlide(heroIdx + 1);
+    });
+  }
   // swipe on phones
   let sx = null;
-  const hero = $("#hero");
-  hero.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
-  hero.addEventListener("touchend", e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) showSlide(heroIdx + (dx < 0 ? 1 : -1)); sx = null; });
+  stage.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
+  stage.addEventListener("touchend", e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) showSlide(heroIdx + (dx < 0 ? 1 : -1)); sx = null; });
 }
 function stopHero() { clearTimeout(heroTimer); }
 
@@ -451,7 +506,7 @@ const verseIO = "IntersectionObserver" in window && !RM ? new IntersectionObserv
 new MutationObserver(() => { const v = $("#verse:not(.typing)"); if (v && verseIO) verseIO.observe(v); }).observe(app, { childList: true });
 
 /* ---------- one animation loop: nav, star spin, marquee, hero parallax, cursor ---------- */
-const nav = $("#nav"), navMark = $("#navMark"), cur = $("#cursor");
+const nav = $("#nav"), navMark = $("#navMark"), cur = $("#cursor"), fx = $("#fx");
 let lastY = scrollY, vel = 0, mPos = 0, spin = 0, mx = -100, my = -100, cx = -100, cy = -100;
 if (FINE && !RM) {
   cur.hidden = false;
@@ -467,6 +522,7 @@ function frame() {
   // the star turns as you scroll
   spin += vel * .35;
   navMark.style.transform = `rotate(${spin.toFixed(1)}deg)`;
+  fx.style.setProperty("--spin", (spin * .4).toFixed(1) + "deg");
   const mq = $("#marquee");
   if (mq) {
     mPos -= .6 + Math.min(8, Math.abs(vel) * .25);
@@ -477,9 +533,14 @@ function frame() {
   const hero = $("#hero");
   if (hero && y < innerHeight) {
     hero.style.setProperty("--py", (y * .35).toFixed(1) + "px");
-    hero.style.setProperty("--fade", Math.max(0, 1 - y / (innerHeight * .7)).toFixed(3));
+    hero.style.setProperty("--fade", Math.max(0, 1 - y / (innerHeight * .8)).toFixed(3));
+    hero.style.setProperty("--hx", (-y * .5).toFixed(1) + "px");
   }
-  if (!cur.hidden) { cx += (mx - cx) * .2; cy += (my - cy) * .2; cur.style.transform = `translate3d(${cx}px,${cy}px,0)`; }
+  if (!cur.hidden) {
+    cx += (mx - cx) * .2; cy += (my - cy) * .2;
+    cur.style.transform = `translate3d(${cx}px,${cy}px,0)`;
+    fx.style.setProperty("--mx", cx.toFixed(0) + "px"); fx.style.setProperty("--my", cy.toFixed(0) + "px");
+  }
   requestAnimationFrame(frame);
 }
 if (!RM) requestAnimationFrame(frame);

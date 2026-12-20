@@ -4,13 +4,26 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LOMMIE — Streetwear</title>
-<meta name="claude:search" content="LOMMIE streetwear store: a clean white shop with a star logo, a full-width photo slideshow, product grids, product pages and a faith tee collection.">
+<meta name="claude:search" content="LOMMIE streetwear store: a dark shop with a star logo, a 3D product card hero with colour glow, background graphics, product grids, product pages and a faith tee collection.">
+<meta name="theme-color" content="#0a0a0a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
+
+<!-- background graphics: colour glows, dot grid, spinning stars, cursor spotlight, film grain -->
+<div class="fx" id="fx" aria-hidden="true">
+  <div class="fx-glow g1"></div>
+  <div class="fx-glow g2"></div>
+  <div class="fx-grid"></div>
+  <span class="mark fx-star s1"></span>
+  <span class="mark fx-star s2"></span>
+  <span class="mark fx-star s3"></span>
+  <div class="fx-spot"></div>
+  <div class="fx-grain"></div>
+</div>
 
 <!-- intro: the star spins in, then the curtain lifts -->
 <div class="loader" id="loader" aria-hidden="true">
@@ -87,6 +100,7 @@
     </div>
   </div>
   <div class="legal"><span>© <span id="yr"></span> LOMMIE</span><span>Worn with faith</span></div>
+  <div class="foot-word" aria-hidden="true">LOMMIE</div>
 </footer>
 
 <!-- cart -->
