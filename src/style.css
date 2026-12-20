@@ -413,12 +413,6 @@ svg { stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round
 .toast.show { transform: none; opacity: 1; }
 .fly { position: fixed; z-index: 120; object-fit: cover; background: var(--soft); pointer-events: none; }
 
-/* cursor bubble over photos */
-.cursor { position: fixed; left: 0; top: 0; z-index: 110; pointer-events: none; }
-.cursor span { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: #fff; color: var(--on-ink); font-size: 0; display: grid; place-items: center;
-               mix-blend-mode: difference; transition: width .35s var(--ease), height .35s var(--ease), left .35s var(--ease), top .35s var(--ease), font-size .2s, background .3s; }
-.cursor.big span { width: 74px; height: 74px; left: -37px; top: -37px; font-size: 13px; font-weight: 600; mix-blend-mode: normal; background: var(--accent); }
-
 /* ---------- intro loader ---------- */
 .loader { position: fixed; inset: 0; z-index: 200; background: var(--bg); display: grid; place-items: center; align-content: center; gap: 18px; transition: transform 1s var(--ease-io); }
 .loader-mark { height: 110px; animation: star-in 1.2s var(--ease) both; }

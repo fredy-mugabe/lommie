@@ -503,14 +503,11 @@ const verseIO = "IntersectionObserver" in window && !RM ? new IntersectionObserv
 }), { threshold: .5 }) : null;
 new MutationObserver(() => { const v = $("#verse:not(.typing)"); if (v && verseIO) verseIO.observe(v); }).observe(app, { childList: true });
 
-/* ---------- one animation loop: nav, star spin, marquee, hero parallax, cursor ---------- */
-const nav = $("#nav"), navMark = $("#navMark"), cur = $("#cursor"), fx = $("#fx");
+/* ---------- one animation loop: nav, star spin, marquee, hero parallax, background spotlight ---------- */
+const nav = $("#nav"), navMark = $("#navMark"), fx = $("#fx");
 let lastY = scrollY, vel = 0, mPos = 0, spin = 0, mx = -100, my = -100, cx = -100, cy = -100;
-if (FINE && !RM) {
-  cur.hidden = false;
-  addEventListener("pointermove", e => { mx = e.clientX; my = e.clientY; });
-  document.addEventListener("pointerover", e => cur.classList.toggle("big", !!e.target.closest(".card-img, .coll, .gallery-main")));
-}
+const SPOT = FINE && !RM;
+if (SPOT) addEventListener("pointermove", e => { mx = e.clientX; my = e.clientY; });
 function frame() {
   const y = scrollY, dy = y - lastY;
   lastY = y;
@@ -534,9 +531,8 @@ function frame() {
     hero.style.setProperty("--fade", Math.max(0, 1 - y / (innerHeight * .8)).toFixed(3));
     hero.style.setProperty("--hx", (-y * .5).toFixed(1) + "px");
   }
-  if (!cur.hidden) {
+  if (SPOT) {
     cx += (mx - cx) * .2; cy += (my - cy) * .2;
-    cur.style.transform = `translate3d(${cx}px,${cy}px,0)`;
     fx.style.setProperty("--mx", cx.toFixed(0) + "px"); fx.style.setProperty("--my", cy.toFixed(0) + "px");
   }
   requestAnimationFrame(frame);
