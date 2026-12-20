@@ -248,17 +248,6 @@ svg { stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round
 .motion [data-reveal]:not(.card):not(.block-head) { opacity: 0; transform: translateY(30px); transition: opacity .9s, transform 1s var(--ease); transition-delay: calc(var(--d, 0) * 100ms); }
 .motion [data-reveal].in:not(.card):not(.block-head) { opacity: 1; transform: none; }
 
-/* ---------- crossed tape marquee ---------- */
-.tape { position: relative; margin: clamp(70px, 9vw, 130px) -3vw 0; padding: 30px 0; overflow: hidden; }
-.tape-back { position: absolute; left: -5%; right: -5%; top: 50%; height: 58px; translate: 0 -50%; background: var(--accent); rotate: 2.4deg; opacity: .9;
-             background-image: repeating-linear-gradient(90deg, transparent 0 34px, rgba(0, 0, 0, .18) 34px 36px); }
-.marquee { position: relative; background: var(--ink); color: var(--on-ink); overflow: hidden; padding: 16px 0; rotate: -2deg; box-shadow: 0 20px 50px -20px rgba(0, 0, 0, .8); }
-.marquee-track { display: flex; width: max-content; will-change: transform; }
-.marquee-set { display: flex; align-items: center; gap: 34px; padding-right: 34px; }
-.marquee span { font-size: clamp(22px, 3vw, 38px); font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
-.marquee .ital { font-family: Georgia, serif; font-weight: 400; font-style: italic; opacity: .65; }
-.marquee .mark { height: clamp(26px, 3.4vw, 42px); filter: invert(1); mix-blend-mode: multiply; }
-
 /* ---------- collections ---------- */
 .collections { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
 .coll { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 20px; background: var(--soft); box-shadow: 0 0 0 1px rgba(255, 255, 255, .06); }

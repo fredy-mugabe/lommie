@@ -138,10 +138,6 @@ function homeView() {
     <div class="grid">${PRODUCTS.map(card).join("")}</div>
   </section>
 
-  <div class="tape" aria-hidden="true"><div class="tape-back"></div><div class="marquee"><div class="marquee-track" id="marquee">
-    ${Array.from({ length: 2 }, () => `<div class="marquee-set">${Array.from({ length: 6 }, () => `<span>LOMMIE</span><span class="mark"></span><span class="ital">worn with faith</span><span class="mark"></span>`).join("")}</div>`).join("")}
-  </div></div></div>
-
   <section class="wrap block">
     <div class="block-head" data-reveal data-ghost="WORN"><h2>Collections</h2></div>
     <div class="collections">
@@ -503,9 +499,9 @@ const verseIO = "IntersectionObserver" in window && !RM ? new IntersectionObserv
 }), { threshold: .5 }) : null;
 new MutationObserver(() => { const v = $("#verse:not(.typing)"); if (v && verseIO) verseIO.observe(v); }).observe(app, { childList: true });
 
-/* ---------- one animation loop: nav, star spin, marquee, hero parallax, background spotlight ---------- */
+/* ---------- one animation loop: nav, star spin, hero parallax, background spotlight ---------- */
 const nav = $("#nav"), navMark = $("#navMark"), fx = $("#fx");
-let lastY = scrollY, vel = 0, mPos = 0, spin = 0, mx = -100, my = -100, cx = -100, cy = -100;
+let lastY = scrollY, vel = 0, spin = 0, mx = -100, my = -100, cx = -100, cy = -100;
 const SPOT = FINE && !RM;
 if (SPOT) addEventListener("pointermove", e => { mx = e.clientX; my = e.clientY; });
 function frame() {
@@ -518,13 +514,6 @@ function frame() {
   spin += vel * .35;
   navMark.style.transform = `rotate(${spin.toFixed(1)}deg)`;
   fx.style.setProperty("--spin", (spin * .4).toFixed(1) + "deg");
-  const mq = $("#marquee");
-  if (mq) {
-    mPos -= .6 + Math.min(8, Math.abs(vel) * .25);
-    const w = mq.firstElementChild.offsetWidth;
-    if (-mPos >= w) mPos += w;
-    mq.style.transform = `translate3d(${mPos}px,0,0)`;
-  }
   const hero = $("#hero");
   if (hero && y < innerHeight) {
     hero.style.setProperty("--py", (y * .35).toFixed(1) + "px");
