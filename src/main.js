@@ -103,7 +103,7 @@ function homeView() {
     <span class="mark hero-star" aria-hidden="true"></span>
     <div class="hero-inner">
       <div class="hero-copy">
-        <span class="hero-tag"><i></i>Drop 02 — Kigali, Rwanda</span>
+        <span class="hero-tag"><i></i>Drop 02 — Phoenix, Arizona</span>
         <h1 class="hero-title"><span class="w"><span style="--c:0">Worn</span></span> <span class="w"><span style="--c:1">with</span></span><br><span class="w"><span class="accent-word" style="--c:2">faith.</span></span></h1>
         <p class="hero-lead">Heavy fabrics, washed colours and scripture you can wear. Made to start conversations.</p>
         <div class="hero-ctas">
