@@ -132,6 +132,9 @@ svg { stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round
 .card-img { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--soft); margin-bottom: 16px; border-radius: 6px; }
 .card-img.fill img { object-fit: cover; object-position: 50% 30%; }
 .card-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; transition: transform 1s var(--ease), opacity .6s; }
+/* two-piece set photos: show the whole photo over a soft blurred copy of itself */
+.card-img.wide::before, .gallery-main.wide::before { content: ""; position: absolute; inset: -20px; background: var(--bg) 0 0 / 2500% auto no-repeat; filter: blur(14px); }
+.card-img.wide img, .gallery-main.wide > img { object-fit: contain; mix-blend-mode: normal; }
 .card-img .alt { opacity: 0; transform: scale(1.06); }
 .card:hover .card-img img.main { transform: scale(1.05); }
 .card:hover .has-alt img.main { opacity: 0; }

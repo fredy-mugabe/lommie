@@ -12,7 +12,7 @@ const DESC = {
   tee: ["300 GSM heavy cotton", "Full back print and printed sleeves", "Oversized boxy fit", "Size down for a regular fit"],
   set: ["Heavyweight fleece hoodie + wide-leg joggers", "Script LOMMIE chest and leg hit", "Contrast piping seams", "Sold as a full set"],
   pants: ["Lightweight nylon shell", "Oversized outline LOMMIE down the leg", "Elastic waist, wide straight leg", "Relaxed fit — true to size"],
-  tracksuit: ["Zip jacket + matching joggers", "LOMMIE Apparel embroidery", "Garment dyed"],
+  tracksuit: ["Zip track jacket + matching wide-leg pants", "Embroidered LOMMIE badge", "Contrast piping, elastic cuffs and drawcord hem"],
   hoodie: ["Washed heavyweight fleece", "Script LOMMIE chest hit", "Cropped boxy fit"],
 };
 
@@ -24,10 +24,13 @@ const PRODUCTS = [
   { id: "tee-heaven",     fill: true, cat: "tee", name: "Heaven / Philippians Tee", colour: "White", price: 40, imgs: ["images/tee-heaven.jpg"] },
   // new drop
   { id: "knit-green", fill: true, cat: "knit", name: "Fuzzy Knit Sweater", colour: "Green", price: 85, was: 110, imgs: ["images/knit-green-script.jpg", "images/knit-green-star.jpg"], isNew: true },
-  { id: "set-script-green",   fill: true, cat: "set", name: "Script Zip Set",    colour: "Green",   price: 110, imgs: ["images/set-script-green.jpg"], isNew: true },
-  { id: "set-script-black",   fill: true, cat: "set", name: "Script Zip Set",    colour: "Black",   price: 110, imgs: ["images/set-script-black.jpg"], isNew: true },
-  { id: "set-script-yellow",  fill: true, cat: "set", name: "Script Zip Set",    colour: "Yellow",  price: 110, imgs: ["images/set-script-yellow.jpg"], isNew: true },
-  { id: "set-script-mustard", fill: true, cat: "set", name: "Script Hoodie Set", colour: "Mustard", price: 105, imgs: ["images/set-script-mustard.jpg"], isNew: true },
+  { id: "set-script-green", wide: true, cat: "set", name: "Script Zip Set",    colour: "Green",   price: 110, imgs: ["images/set-script-green.jpg"], isNew: true },
+  { id: "set-script-black", wide: true, cat: "set", name: "Script Zip Set",    colour: "Black",   price: 110, imgs: ["images/set-script-black.jpg"], isNew: true },
+  { id: "set-script-yellow", wide: true, cat: "set", name: "Script Zip Set",    colour: "Yellow",  price: 110, imgs: ["images/set-script-yellow.jpg"], isNew: true },
+  { id: "set-script-mustard", wide: true, cat: "set", name: "Script Hoodie Set", colour: "Mustard", price: 105, imgs: ["images/set-script-mustard.jpg"], isNew: true },
+  { id: "hoodie-star-red", wide: true, desc: ["Washed heavyweight fleece", "Distressed star mark on the chest", "Kangaroo pocket, double-layer hood", "Boxy fit with dropped shoulders"], cat: "hoodie", name: "Star Hoodie", colour: "Faded Red", price: 80, imgs: ["images/hoodie-star-red.jpg", "images/hoodie-star-red-back.jpg"], isNew: true },
+  { id: "track-set-red",   wide: true, cat: "tracksuit", name: "Retro Track Set", colour: "Red",   price: 120, imgs: ["images/track-set-red.jpg"], isNew: true },
+  { id: "track-set-black", wide: true, cat: "tracksuit", name: "Retro Track Set", colour: "Black", price: 120, imgs: ["images/track-set-black.jpg"], isNew: true },
   { id: "pants-purple", fill: true, cat: "pants", name: "Outline Logo Track Pants", colour: "Purple", price: 55, imgs: ["images/pants-purple.jpg"], isNew: true },
   { id: "pants-green",  fill: true, cat: "pants", name: "Outline Logo Track Pants", colour: "Green",  price: 55, imgs: ["images/pants-green.jpg"], isNew: true },
   { id: "pants-black",  fill: true, cat: "pants", name: "Outline Logo Track Pants", colour: "Black",  price: 55, imgs: ["images/pants-black.jpg"], isNew: true },
@@ -99,9 +102,10 @@ $("#curBtn").onclick = () => {
 $("#curLabel").textContent = $("#mmCur span").textContent = currency;
 
 /* ---------- product card ---------- */
+const absUrl = src => new URL(src, document.baseURI).href;
 const card = (p, i = 0) => `
   <a class="card" href="#/p/${p.id}" data-reveal style="--d:${i % 4}" data-id="${p.id}">
-    <div class="card-img${p.imgs[1] ? " has-alt" : ""}${p.fill ? " fill" : ""}">
+    <div class="card-img${p.imgs[1] ? " has-alt" : ""}${p.fill ? " fill" : ""}${p.wide ? " wide" : ""}"${p.wide ? ` style="--bg:url(${absUrl(p.imgs[0])})"` : ""}>
       <img class="main" src="${p.imgs[0]}" alt="${fullName(p)}" loading="lazy">
       ${p.imgs[1] ? `<img class="alt" src="${p.imgs[1]}" alt="" loading="lazy">` : ""}
       ${p.was ? `<span class="badge">Sale</span>` : p.isNew ? `<span class="badge badge-new">New</span>` : ""}
@@ -194,7 +198,7 @@ function shopView(cat) {
 function productView(p) {
   const more = PRODUCTS.filter(x => x.id !== p.id && (x.cat === p.cat || x.isNew)).slice(0, 4);
   const acc = [
-    ["Product description", `<ul>${DESC[p.cat].map(d => `<li>${d}</li>`).join("")}</ul><p>Designed by LOMMIE.</p>`],
+    ["Product description", `<ul>${(p.desc || DESC[p.cat]).map(d => `<li>${d}</li>`).join("")}</ul><p>Designed by LOMMIE.</p>`],
     ["Product care", "<p>Wash cold, inside out. Do not tumble dry. Iron on the reverse side only, never directly on prints.</p>"],
     ["Shipping and return policy", "<p>Orders ship within 2–4 working days. Unworn items can be returned within 14 days.</p>"],
     ["Size guide", `<table class="sizes-table"><tr><th></th>${SIZES.map(s => `<th>${s}</th>`).join("")}</tr><tr><td>Chest (cm)</td><td>56</td><td>59</td><td>62</td><td>65</td></tr><tr><td>Length (cm)</td><td>68</td><td>70</td><td>72</td><td>74</td></tr></table>`],
@@ -202,7 +206,7 @@ function productView(p) {
   return `
   <section class="wrap pdp">
     <div class="gallery">
-      <div class="gallery-main${p.fill ? " fill" : ""}" id="galMain">
+      <div class="gallery-main${p.fill ? " fill" : ""}${p.wide ? " wide" : ""}" id="galMain"${p.wide ? ` style="--bg:url(${absUrl(p.imgs[0])})"` : ""}>
         ${p.imgs.map((src, i) => `<img src="${src}" alt="${fullName(p)}${i ? " — back" : ""}" class="${i === 0 ? "on" : ""}" ${i === 0 ? 'style="view-transition-name:product-img"' : ""}>`).join("")}
         ${p.imgs.length > 1 ? `<span class="pill" id="galCount">1 / ${p.imgs.length}</span>
           <button class="gal-arrow prev" aria-label="Previous photo" data-gal="-1"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
