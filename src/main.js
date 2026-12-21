@@ -342,7 +342,14 @@ function bindPay() {
   const copy = $("#copyOrder");
   if (copy) copy.onclick = async () => {
     try { await navigator.clipboard.writeText(orderText(order)); toast("Order details copied"); }
-    catch { getSelection().selectAllChildren($("#orderText")); toast("Press Ctrl+C to copy the selected text"); }
+    catch {
+      // phones on a plain http address have no clipboard API: select the text and use the older copy command
+      getSelection().selectAllChildren($("#orderText"));
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch {}
+      if (ok) getSelection().removeAllRanges();
+      toast(ok ? "Order details copied" : "Text selected — copy it from the menu");
+    }
   };
   const paid = $("#paidBtn");
   if (paid) paid.onclick = () => {

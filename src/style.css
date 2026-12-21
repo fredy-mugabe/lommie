@@ -500,6 +500,24 @@ svg { stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round
   .g1 { width: 110vw; } .g2 { width: 90vw; }
 }
 
+/* touch screens: bigger tap areas, no stuck hover effects, lighter background */
+@media (pointer: coarse), (max-width: 760px) {
+  .foot-grid a { padding: 9px 0; }
+  .small-qty { height: 44px; }
+  .small-qty button { width: 44px; }
+  .link-line { padding: 11px 0; }
+  .link-line::after { bottom: 8px; }
+  .email input { font-size: 16px; }
+  .fx-glow { filter: blur(60px); animation: none; }
+  .motion .fx-grain { animation: none; }
+}
+@media (hover: none) {
+  .card:hover .has-alt img.main { opacity: 1; }
+  .card:hover .card-img .alt { opacity: 0; }
+  .card:hover .card-img { translate: none; }
+  .choose { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }
