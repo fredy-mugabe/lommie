@@ -382,6 +382,11 @@ svg { stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round
 .co-empty .mark { height: 90px; }
 .co-empty h1 { font-size: clamp(30px, 4vw, 48px); }
 .co-empty p { max-width: 46ch; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.form-error { color: #ffb4a8; font-size: 14px; margin: 0; }
+.order-no { font: 600 18px/1 ui-monospace, Consolas, monospace; letter-spacing: .08em; padding: 12px 16px; border: 1px dashed var(--line); border-radius: 12px; user-select: all; }
+.pay-items { list-style: none; padding: 0; margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+.pay-items li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .notice { font-size: 14px; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--line); color: var(--muted); }
 .notice.ok { color: #7ee2a0; border-color: rgba(126, 226, 160, .35); }
 .notice.bad { color: #ffb4a8; border-color: rgba(255, 140, 120, .4); }

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0a0a0a">
+<title>Orders – LOMMIE</title>
+<style>
+  :root { --bg: #0a0a0a; --panel: #131313; --ink: #f4f3ef; --muted: rgba(244,243,239,.55); --line: rgba(244,243,239,.13); --ok: #7ee2a0; --warn: #ffd36e; --bad: #ffb4a8; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 15px/1.5 Inter, system-ui, sans-serif; min-height: 100vh; }
+  button, input, select { font: inherit; color: inherit; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+  .logo { font-weight: 800; letter-spacing: .25em; }
+  .btn { background: var(--ink); color: var(--bg); border: 0; border-radius: 999px; padding: 10px 18px; font-weight: 600; cursor: pointer; min-height: 42px; }
+  .btn.line { background: none; color: var(--ink); border: 1px solid var(--line); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .login { max-width: 360px; margin: 18vh auto 0; display: grid; gap: 12px; }
+  input, select { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 11px 14px; min-height: 44px; width: 100%; font-size: 16px; }
+  .err { color: var(--bad); font-size: 14px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .tabs button { background: none; border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; cursor: pointer; min-height: 40px; }
+  .tabs button.on { background: var(--ink); color: var(--bg); }
+  .tabs b { font-weight: 600; opacity: .7; margin-left: 4px; }
+  .order { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 12px; display: grid; gap: 12px; }
+  .top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+  .no { font: 700 17px ui-monospace, Consolas, monospace; letter-spacing: .05em; }
+  .badge { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; border-radius: 999px; padding: 4px 10px; border: 1px solid currentColor; }
+  .s-awaiting_payment { color: var(--muted); } .s-payment_claimed { color: var(--warn); } .s-paid { color: var(--ok); } .s-shipped { color: #9cc3ff; } .s-cancelled { color: var(--bad); }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; font-size: 14px; }
+  .cols h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: 4px; }
+  .muted { color: var(--muted); }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .actions input { width: auto; flex: 1 1 200px; }
+  .hint { background: rgba(255,211,110,.08); border: 1px solid rgba(255,211,110,.3); color: var(--warn); border-radius: 12px; padding: 10px 14px; font-size: 14px; }
+  .empty { color: var(--muted); padding: 40px 0; text-align: center; }
+  #toast { position: fixed; left: 50%; bottom: 24px; translate: -50% 0; background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-weight: 600; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  #toast.show { opacity: 1; }
+  details { font-size: 14px; } summary { cursor: pointer; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap" id="root"></div>
+<div id="toast" role="status"></div>
+<script type="module" src="/src/admin.js"></script>
+</body>
+</html>

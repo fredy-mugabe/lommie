@@ -1,13 +1,8 @@
 /* ============================================================
-   EDIT YOUR SHOP HERE — prices, names, photos and descriptions.
-   Prices are placeholders in US dollars. "was" is the old price:
-   when it is set, the product shows a "Sale" badge.
+   SHOP SETTINGS — products and prices live in src/catalog.js.
    ============================================================ */
-// ---------- payment settings ----------
-const CASHTAG = "$ChanceByiringiro1";   // the Cash App account that receives payments
-const SHIPPING_USD = 0;                 // flat shipping fee added at checkout (0 = included in the price)
-const ORDER_EMAIL = "Lommie80@gmail.com"; // completed orders are emailed here (through formsubmit.co)
-const NOTIFY_URL = `https://formsubmit.co/ajax/${ORDER_EMAIL}`;
+import { CASHTAG, SHIPPING_USD, PRODUCTS, SIZES } from "./catalog.js";
+
 
 const RWF_PER_USD = 1450;   // rate used when a visitor switches to RWF — set your own
 
@@ -22,25 +17,7 @@ const DESC = {
   hoodie: ["Washed heavyweight fleece", "Script LOMMIE chest hit", "Cropped boxy fit"],
 };
 
-const PRODUCTS = [
-  // faith tees always come first
-  { id: "tee-cross-black", wide: true, cat: "tee", name: "Cross Chain Tee", colour: "Black", price: 40, imgs: ["images/tee-cross-black.jpg"], isNew: true,
-    desc: ["Heavyweight washed cotton", "Studded LOMMIE cross chain print on the front", "Distressed rips on the sleeves and hem", "Oversized boxy fit"] },
-  { id: "tee-cross-white", wide: true, cat: "tee", name: "Cross Chain Tee", colour: "White", price: 40, imgs: ["images/tee-cross-white.jpg"], isNew: true,
-    desc: ["Heavyweight cotton with a grey acid wash", "Studded LOMMIE cross chain print on the front", "Distressed rips on the sleeves and hem", "Oversized boxy fit"] },
-  { id: "tee-walk-black", fill: true, cat: "tee", name: "Walk With You Tee",        colour: "Black", price: 40, imgs: ["images/tee-walk-black.jpg"], isNew: true },
-  { id: "tee-walk-white", fill: true, cat: "tee", name: "Walk With You Tee",        colour: "White", price: 40, imgs: ["images/tee-walk-white.jpg"], isNew: true },
-  { id: "tee-fear",       fill: true, cat: "tee", name: "Fear No Evil Tee",         colour: "White", price: 40, imgs: ["images/tee-fear-no-evil.jpg"] },
-  { id: "tee-heaven",     fill: true, cat: "tee", name: "Heaven / Philippians Tee", colour: "White", price: 40, imgs: ["images/tee-heaven.jpg"] },
-  { id: "knit-green", fill: true, cat: "knit", name: "Fuzzy Knit Sweater", colour: "Green", price: 100, imgs: ["images/knit-green-script.jpg", "images/knit-green-star.jpg"], isNew: true },
-  { id: "hoodie-star-red", wide: true, desc: ["Washed heavyweight fleece", "Distressed star mark on the chest", "Kangaroo pocket, double-layer hood", "Boxy fit with dropped shoulders"], cat: "hoodie", name: "Star Hoodie", colour: "Faded Red", price: 50, imgs: ["images/hoodie-star-red.jpg", "images/hoodie-star-red-back.jpg"], isNew: true },
-  { id: "pants-purple", fill: true, cat: "pants", name: "Outline Logo Track Pants", colour: "Purple", price: 80, imgs: ["images/pants-purple.jpg"], isNew: true },
-  { id: "pants-green",  fill: true, cat: "pants", name: "Outline Logo Track Pants", colour: "Green",  price: 80, imgs: ["images/pants-green.jpg"], isNew: true },
-  { id: "pants-black",  fill: true, cat: "pants", name: "Outline Logo Track Pants", colour: "Black",  price: 80, imgs: ["images/pants-black.jpg"], isNew: true },
-  { id: "pants-red",    fill: true, cat: "pants", name: "Outline Logo Track Pants", colour: "Red",    price: 80, imgs: ["images/pants-red.jpg"], isNew: true },
-];
 
-const SIZES = ["S", "M", "L", "XL"];
 
 const CATEGORIES = [
   ["all", "All"], ["tee", "Faith tees"], ["new", "New in"], ["knit", "Knitwear"], ["hoodie", "Hoodies"], ["pants", "Track pants"],
@@ -239,19 +216,31 @@ function productView(p) {
 const usd = n => "$" + n.toFixed(2);
 const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const cartSum = () => cart.reduce((s, l) => s + l.qty * byId[l.id].price, 0);
-const payLink = total => `https://cash.app/${CASHTAG}/${total.toFixed(2)}`;
+const cartSig = () => JSON.stringify(cart.map(l => [l.id, l.size, l.qty]));
 
 // the order waits in this tab only, so nobody's address stays saved in the browser
 let order = null;
 try { order = JSON.parse(sessionStorage.getItem("lommie-order")); } catch {}
+if (order && (!order.token || !Array.isArray(order.items))) order = null;   // left over from the old checkout
 const saveOrder = o => { order = o; try { o ? sessionStorage.setItem("lommie-order", JSON.stringify(o)) : sessionStorage.removeItem("lommie-order"); } catch {} };
-const orderText = o => [
-  `LOMMIE order ${o.no}`,
-  ...o.items.map(l => `${l.qty} x ${l.name}, size ${l.size}`),
-  `Total ${usd(o.total)}`,
-  `Ship to: ${o.to.name}, ${o.to.address}, ${o.to.city}, ${o.to.state} ${o.to.zip}, ${o.to.country}`,
-  `Contact: ${o.to.email}${o.to.phone ? ", " + o.to.phone : ""}`,
-].join("\n");
+
+// talk to the shop's server (server/app.js)
+async function api(path, body) {
+  let res, data = {};
+  try {
+    res = await fetch("/api/" + path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout ? AbortSignal.timeout(25000) : undefined,
+    });
+    data = await res.json().catch(() => ({}));
+  } catch { throw new Error("We couldn't reach the shop. Check your connection and try again."); }
+  if (!res.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+  return data;
+}
+const busy = (btn, label) => { btn.disabled = !!label; if (label) { btn.dataset.label = btn.textContent; btn.textContent = label; } else if (btn.dataset.label) btn.textContent = btn.dataset.label; };
+const showError = (el, msg) => { el.textContent = msg; el.hidden = !msg; };
 
 const summaryView = () => `
   <h2>Order summary</h2>
@@ -288,6 +277,8 @@ function checkoutView() {
       </div>
       <h2>Payment</h2>
       <div class="pay-method"><i class="cash-badge">$</i><div><strong>Cash App</strong><span class="muted">You'll pay ${CASHTAG} in the next step.</span></div></div>
+      <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+      <p class="form-error" id="coError" role="alert" hidden></p>
       <button class="btn btn-solid full" type="submit">Continue to payment</button>
     </form>
     <aside class="co-summary" id="coSummary">${summaryView()}</aside>
@@ -300,31 +291,29 @@ function payView() {
   <section class="wrap block co-empty">
     <span class="mark"></span>
     <h1>Thank you, ${esc(o.to.name.split(" ")[0])}</h1>
-    <p>Order <strong>${o.no}</strong> will be confirmed once we see your ${usd(o.total)} payment on Cash App. Keep your Cash App receipt.</p>
-    ${o.notify === "sent" ? `<p class="notice ok">Your order details were sent to LOMMIE.</p>`
-      : o.notify === "failed" ? `<p class="notice bad">We couldn't send your order details automatically. Please email them to us so we know what to ship.</p>
-        <a class="btn btn-line" href="mailto:${ORDER_EMAIL}?subject=${encodeURIComponent("LOMMIE order " + o.no)}&body=${encodeURIComponent(orderText(o))}">Email my order</a>`
-      : `<p class="notice">Sending your order details to LOMMIE…</p>`}
+    <p>Order <strong>${esc(o.no)}</strong> will be confirmed once we see your ${usd(o.total)} payment on Cash App. Keep your Cash App receipt.</p>
+    ${o.emailed && o.emailed.customer ? `<p class="notice ok">We emailed a confirmation to ${esc(o.to.email)}.</p>`
+      : `<p class="notice">Your order is saved. Keep your order number <strong>${esc(o.no)}</strong> in case you need to contact us.</p>`}
     <a class="btn btn-solid" href="#/shop">Keep shopping</a>
-    <button class="link-line" id="payBack">I haven't paid yet</button>
   </section>`;
   return `
   <section class="wrap pay">
     ${coSteps(2)}
-    <span class="eyebrow">Order ${o.no}</span>
+    <span class="eyebrow">Order ${esc(o.no)}</span>
     <h1>Pay ${usd(o.total)}</h1>
-    <p>Two quick steps. We need your order details with the payment so we know what to send and where.</p>
+    <p>Your order is saved. Pay with Cash App, then tell us you've paid.</p>
     <div class="pay-step"><b>1</b><div>
-      <h2>Copy your order details</h2>
-      <pre id="orderText">${esc(orderText(o))}</pre>
-      <div class="pay-actions"><button class="btn btn-line" id="copyOrder">Copy details</button>
-      ${ORDER_EMAIL ? `<a class="btn btn-line" href="mailto:${ORDER_EMAIL}?subject=${encodeURIComponent("LOMMIE order " + o.no)}&body=${encodeURIComponent(orderText(o))}">Email my order</a>` : ""}</div>
+      <h2>Pay with Cash App</h2>
+      <p>Send exactly <strong>${usd(o.total)}</strong> to <strong>${esc(o.cashtag)}</strong> and write your order number in the note:</p>
+      <div class="pay-actions"><code class="order-no" id="orderNo">${esc(o.no)}</code><button class="btn btn-line" id="copyOrder">Copy</button></div>
+      <a class="btn btn-cash full" id="cashBtn" href="${esc(o.payLink)}" target="_blank" rel="noopener noreferrer">Pay ${usd(o.total)} with Cash App</a>
     </div></div>
     <div class="pay-step"><b>2</b><div>
-      <h2>Pay with Cash App</h2>
-      <p>Send exactly <strong>${usd(o.total)}</strong> to <strong>${CASHTAG}</strong> and paste your order details in the note.</p>
-      <a class="btn btn-cash full" id="cashBtn" href="${payLink(o.total)}" target="_blank" rel="noopener noreferrer">Pay ${usd(o.total)} with Cash App</a>
+      <h2>Tell us you've paid</h2>
+      <p>We'll check the payment and email you a confirmation.</p>
     </div></div>
+    <ul class="pay-items">${o.items.map(l => `<li><span>${l.qty} × ${esc(l.name)}, size ${esc(l.size)}</span><span>${usd(l.price * l.qty / 100)}</span></li>`).join("")}</ul>
+    <p class="form-error" id="payError" role="alert" hidden></p>
     <button class="btn btn-solid full" id="paidBtn">I've sent the payment</button>
     <a class="link-line" href="#/checkout">Edit my details</a>
   </section>`;
@@ -333,78 +322,60 @@ function payView() {
 function bindCheckout() {
   const f = $("#coForm"); if (!f) return;
   if (order) Object.entries(order.to).forEach(([k, v]) => { if (f.elements[k]) f.elements[k].value = v; });
-  f.onsubmit = e => {
+  const err = $("#coError"), btn = f.querySelector('[type="submit"]');
+  f.onsubmit = async e => {
     e.preventDefault();
-    const to = Object.fromEntries([...new FormData(f)].map(([k, v]) => [k, v.trim()]));
+    if (btn.disabled) return;
     const blank = [...f.elements].find(i => i.required && !i.value.trim());
     if (blank) { blank.value = ""; blank.reportValidity(); return; }
-    saveOrder({
-      no: order && !order.sent ? order.no : "LOM-" + (10000 + Math.floor(Math.random() * 90000)),
-      items: cart.map(l => ({ name: fullName(byId[l.id]), size: l.size, qty: l.qty })),
-      total: cartSum() + SHIPPING_USD,
-      to,
-    });
-    location.hash = "#/pay";
+    const v = Object.fromEntries([...new FormData(f)].map(([k, x]) => [k, String(x).trim()]));
+    const to = { email: v.email, phone: v.phone, name: v.name, address: v.address, city: v.city, state: v.state, zip: v.zip, country: v.country };
+    const sig = cartSig();
+    const again = order && !order.sent ? { no: order.no, token: order.token } : {};
+    showError(err, ""); busy(btn, "Saving your order…");
+    try {
+      const r = await api("orders", {
+        ...again,
+        items: cart.map(l => ({ id: l.id, size: l.size, qty: l.qty })),
+        contact: { email: to.email, phone: to.phone },
+        ship: { name: to.name, address: to.address, city: to.city, state: to.state, zip: to.zip, country: to.country },
+        website: v.website || "",
+      });
+      saveOrder({ no: r.no, token: r.token, items: r.items, total: r.total, payLink: r.payLink, cashtag: r.cashtag, to, sig });
+      // the address may already say #/pay when the cart changed on the payment page
+      if (location.hash === "#/pay") { render(); scrollTo({ top: 0, behavior: "instant" }); } else location.hash = "#/pay";
+    } catch (x) {
+      busy(btn); showError(err, x.message);
+    }
   };
 }
 
 function bindPay() {
   const copy = $("#copyOrder");
   if (copy) copy.onclick = async () => {
-    try { await navigator.clipboard.writeText(orderText(order)); toast("Order details copied"); }
+    try { await navigator.clipboard.writeText(order.no); toast("Order number copied"); }
     catch {
       // phones on a plain http address have no clipboard API: select the text and use the older copy command
-      getSelection().selectAllChildren($("#orderText"));
+      getSelection().selectAllChildren($("#orderNo"));
       let ok = false;
       try { ok = document.execCommand("copy"); } catch {}
       if (ok) getSelection().removeAllRanges();
-      toast(ok ? "Order details copied" : "Text selected — copy it from the menu");
+      toast(ok ? "Order number copied" : "Number selected — copy it from the menu");
     }
   };
   const paid = $("#paidBtn");
-  if (paid) paid.onclick = () => {
-    const already = order.notify === "sent" && order.notified === orderText(order);
-    saveOrder({ ...order, sent: true, cart, notify: already ? "sent" : "sending" });
-    cart = []; saveCart(); renderCart(); render(); scrollTo({ top: 0, behavior: "instant" });
-    if (!already) notifyOwner(order);
+  if (paid) paid.onclick = async () => {
+    if (paid.disabled) return;
+    const err = $("#payError");
+    showError(err, ""); busy(paid, "Sending…");
+    try {
+      const r = await api(`orders/${encodeURIComponent(order.no)}/paid`, { token: order.token });
+      saveOrder({ ...order, sent: true, emailed: r.emailed });
+      cart = []; saveCart(); renderCart(); render(); scrollTo({ top: 0, behavior: "instant" });
+    } catch (x) {
+      busy(paid); showError(err, x.message);
+    }
   };
-  const back = $("#payBack");
-  if (back) back.onclick = () => {
-    if (!cart.length) cart = order.cart || [];
-    saveOrder({ ...order, sent: false }); saveCart(); renderCart(); render();
-  };
-}
-
-// email the finished order to the shop owner
-async function notifyOwner(o) {
-  const text = orderText(o);
-  let ok = false;
-  try {
-    const res = await fetch(NOTIFY_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({
-        _subject: `New LOMMIE order ${o.no} — ${usd(o.total)} via Cash App`,
-        _template: "table",
-        _captcha: "false",
-        _replyto: o.to.email,
-        Order: o.no,
-        Total: usd(o.total),
-        Items: o.items.map(l => `${l.qty} x ${l.name}, size ${l.size}`).join("; "),
-        Name: o.to.name,
-        Email: o.to.email,
-        Phone: o.to.phone || "-",
-        Address: `${o.to.address}, ${o.to.city}, ${o.to.state} ${o.to.zip}, ${o.to.country}`,
-        Payment: `Customer says they sent ${usd(o.total)} to ${CASHTAG}. Check Cash App before shipping.`,
-      }),
-      signal: AbortSignal.timeout(15000),
-    });
-    const data = await res.json().catch(() => ({}));
-    ok = res.ok && String(data.success) !== "false";
-  } catch {}
-  if (!order || order.no !== o.no) return;
-  saveOrder({ ...order, notify: ok ? "sent" : "failed", notified: ok ? text : "" });
-  if (parse().view === "pay") render();
 }
 
 /* ---------- router ---------- */
@@ -414,7 +385,7 @@ function parse() {
   if (h.startsWith("/p/")) return { view: "product", id: h.slice(3) };
   if (h.startsWith("/shop")) return { view: "shop", cat: new URLSearchParams(h.split("?")[1] || "").get("c") || "all" };
   if (h.startsWith("/checkout")) return { view: "checkout" };
-  if (h.startsWith("/pay")) return { view: order ? "pay" : "checkout" };
+  if (h.startsWith("/pay")) return { view: order && (order.sent || order.sig === cartSig()) ? "pay" : "checkout" };
   return { view: "home" };
 }
 
@@ -596,6 +567,7 @@ function renderCart() {
   // keep an open checkout page in step with the cart
   const sum = $("#coSummary");
   if (sum) { if (cart.length) sum.innerHTML = summaryView(); else render(); }
+  if ($(".pay") && parse().view !== "pay") render();
 }
 $("#cartItems").addEventListener("click", e => {
   const q = e.target.closest("[data-cq]");
@@ -655,7 +627,15 @@ burger.onclick = () => { const o = !menu.classList.contains("open"); menu.style.
 /* ---------- small things ---------- */
 let toastT;
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2400); }
-$("#emailForm").onsubmit = e => { e.preventDefault(); e.target.reset(); toast("You're on the list ✦"); };
+$("#emailForm").onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target, btn = f.querySelector("button"), input = f.querySelector("input");
+  if (btn.disabled) return;
+  btn.disabled = true;
+  try { await api("subscribe", { email: input.value.trim() }); f.reset(); toast("You're on the list ✦"); }
+  catch (x) { toast(x.message); }
+  btn.disabled = false;
+};
 $("#yr").textContent = new Date().getFullYear();
 
 // announcement bar: messages slide up one after another
