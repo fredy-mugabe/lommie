@@ -3,6 +3,11 @@
    Prices are placeholders in US dollars. "was" is the old price:
    when it is set, the product shows a "Sale" badge.
    ============================================================ */
+// ---------- payment settings ----------
+const CASHTAG = "$ChanceByiringiro1";   // the Cash App account that receives payments
+const SHIPPING_USD = 0;                 // flat shipping fee added at checkout (0 = included in the price)
+const ORDER_EMAIL = "";                 // set this to show an "Email my order" button after checkout
+
 const RWF_PER_USD = 1450;   // rate used when a visitor switches to RWF — set your own
 
 const DESC = {
@@ -223,12 +228,142 @@ function productView(p) {
   </section>`;
 }
 
+/* ---------- checkout ---------- */
+// Cash App charges in dollars, so checkout always shows USD
+const usd = n => "$" + n.toFixed(2);
+const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const cartSum = () => cart.reduce((s, l) => s + l.qty * byId[l.id].price, 0);
+const payLink = total => `https://cash.app/${CASHTAG}/${total.toFixed(2)}`;
+
+// the order waits in this tab only, so nobody's address stays saved in the browser
+let order = null;
+try { order = JSON.parse(sessionStorage.getItem("lommie-order")); } catch {}
+const saveOrder = o => { order = o; try { o ? sessionStorage.setItem("lommie-order", JSON.stringify(o)) : sessionStorage.removeItem("lommie-order"); } catch {} };
+const orderText = o => [
+  `LOMMIE order ${o.no}`,
+  ...o.items.map(l => `${l.qty} x ${l.name}, size ${l.size}`),
+  `Total ${usd(o.total)}`,
+  `Ship to: ${o.to.name}, ${o.to.address}, ${o.to.city}, ${o.to.state} ${o.to.zip}, ${o.to.country}`,
+  `Contact: ${o.to.email}${o.to.phone ? ", " + o.to.phone : ""}`,
+].join("\n");
+
+const summaryView = () => `
+  <h2>Order summary</h2>
+  ${cart.map(l => { const p = byId[l.id]; return `
+    <div class="co-line"><span class="co-pic"><img src="${p.imgs[0]}" alt=""><b>${l.qty}</b></span>
+      <div><strong>${fullName(p)}</strong><span class="muted">Size ${l.size}</span></div><span>${usd(p.price * l.qty)}</span></div>`; }).join("")}
+  <div class="co-row"><span>Subtotal</span><span>${usd(cartSum())}</span></div>
+  <div class="co-row"><span>Shipping</span><span>${SHIPPING_USD ? usd(SHIPPING_USD) : "Included"}</span></div>
+  <div class="co-row co-total"><span>Total</span><span>${usd(cartSum() + SHIPPING_USD)}</span></div>`;
+
+const field = (name, label, auto, extra = "") => `<label class="field"><span>${label}</span><input name="${name}" autocomplete="${auto}" ${extra}></label>`;
+const coSteps = n => `<ol class="co-steps">${["Cart", "Details", "Payment"].map((t, i) => `<li class="${i < n ? "done" : i === n ? "on" : ""}"${i === n ? ' aria-current="step"' : ""}>${t}</li>`).join("")}</ol>`;
+
+function checkoutView() {
+  if (!cart.length) return `<section class="wrap block co-empty"><span class="mark"></span><h1>Your cart is empty</h1><p>Add something you like, then come back to check out.</p><a class="btn btn-solid" href="#/shop">Shop products</a></section>`;
+  return `
+  <section class="wrap checkout">
+    <form id="coForm" class="co-form">
+      ${coSteps(1)}
+      <h1>Checkout</h1>
+      <h2>Contact</h2>
+      <div class="fields">
+        ${field("email", "Email", "email", 'type="email" required maxlength="120"')}
+        ${field("phone", "Phone (optional)", "tel", 'type="tel" maxlength="30"')}
+      </div>
+      <h2>Delivery</h2>
+      <div class="fields">
+        ${field("name", "Full name", "name", 'required maxlength="80"')}
+        ${field("address", "Address", "street-address", 'required maxlength="160"')}
+        ${field("city", "City", "address-level2", 'required maxlength="60"')}
+        ${field("state", "State", "address-level1", 'required maxlength="40"')}
+        ${field("zip", "ZIP code", "postal-code", 'required maxlength="12"')}
+        ${field("country", "Country", "country-name", 'required maxlength="60" value="United States"')}
+      </div>
+      <h2>Payment</h2>
+      <div class="pay-method"><i class="cash-badge">$</i><div><strong>Cash App</strong><span class="muted">You'll pay ${CASHTAG} in the next step.</span></div></div>
+      <button class="btn btn-solid full" type="submit">Continue to payment</button>
+    </form>
+    <aside class="co-summary" id="coSummary">${summaryView()}</aside>
+  </section>`;
+}
+
+function payView() {
+  const o = order;
+  if (o.sent) return `
+  <section class="wrap block co-empty">
+    <span class="mark"></span>
+    <h1>Thank you, ${esc(o.to.name.split(" ")[0])}</h1>
+    <p>Order <strong>${o.no}</strong> will be confirmed once we see your ${usd(o.total)} payment on Cash App. Keep your Cash App receipt.</p>
+    <a class="btn btn-solid" href="#/shop">Keep shopping</a>
+    <button class="link-line" id="payBack">I haven't paid yet</button>
+  </section>`;
+  return `
+  <section class="wrap pay">
+    ${coSteps(2)}
+    <span class="eyebrow">Order ${o.no}</span>
+    <h1>Pay ${usd(o.total)}</h1>
+    <p>Two quick steps. We need your order details with the payment so we know what to send and where.</p>
+    <div class="pay-step"><b>1</b><div>
+      <h2>Copy your order details</h2>
+      <pre id="orderText">${esc(orderText(o))}</pre>
+      <div class="pay-actions"><button class="btn btn-line" id="copyOrder">Copy details</button>
+      ${ORDER_EMAIL ? `<a class="btn btn-line" href="mailto:${ORDER_EMAIL}?subject=${encodeURIComponent("LOMMIE order " + o.no)}&body=${encodeURIComponent(orderText(o))}">Email my order</a>` : ""}</div>
+    </div></div>
+    <div class="pay-step"><b>2</b><div>
+      <h2>Pay with Cash App</h2>
+      <p>Send exactly <strong>${usd(o.total)}</strong> to <strong>${CASHTAG}</strong> and paste your order details in the note.</p>
+      <a class="btn btn-cash full" id="cashBtn" href="${payLink(o.total)}" target="_blank" rel="noopener noreferrer">Pay ${usd(o.total)} with Cash App</a>
+    </div></div>
+    <button class="btn btn-solid full" id="paidBtn">I've sent the payment</button>
+    <a class="link-line" href="#/checkout">Edit my details</a>
+  </section>`;
+}
+
+function bindCheckout() {
+  const f = $("#coForm"); if (!f) return;
+  if (order) Object.entries(order.to).forEach(([k, v]) => { if (f.elements[k]) f.elements[k].value = v; });
+  f.onsubmit = e => {
+    e.preventDefault();
+    const to = Object.fromEntries([...new FormData(f)].map(([k, v]) => [k, v.trim()]));
+    const blank = [...f.elements].find(i => i.required && !i.value.trim());
+    if (blank) { blank.value = ""; blank.reportValidity(); return; }
+    saveOrder({
+      no: order && !order.sent ? order.no : "LOM-" + (10000 + Math.floor(Math.random() * 90000)),
+      items: cart.map(l => ({ name: fullName(byId[l.id]), size: l.size, qty: l.qty })),
+      total: cartSum() + SHIPPING_USD,
+      to,
+    });
+    location.hash = "#/pay";
+  };
+}
+
+function bindPay() {
+  const copy = $("#copyOrder");
+  if (copy) copy.onclick = async () => {
+    try { await navigator.clipboard.writeText(orderText(order)); toast("Order details copied"); }
+    catch { getSelection().selectAllChildren($("#orderText")); toast("Press Ctrl+C to copy the selected text"); }
+  };
+  const paid = $("#paidBtn");
+  if (paid) paid.onclick = () => {
+    saveOrder({ ...order, sent: true, cart });
+    cart = []; saveCart(); renderCart(); render(); scrollTo({ top: 0, behavior: "instant" });
+  };
+  const back = $("#payBack");
+  if (back) back.onclick = () => {
+    if (!cart.length) cart = order.cart || [];
+    saveOrder({ ...order, sent: false }); saveCart(); renderCart(); render();
+  };
+}
+
 /* ---------- router ---------- */
 let lastRoute = "";
 function parse() {
   const h = location.hash.replace(/^#/, "") || "/";
   if (h.startsWith("/p/")) return { view: "product", id: h.slice(3) };
   if (h.startsWith("/shop")) return { view: "shop", cat: new URLSearchParams(h.split("?")[1] || "").get("c") || "all" };
+  if (h.startsWith("/checkout")) return { view: "checkout" };
+  if (h.startsWith("/pay")) return { view: order ? "pay" : "checkout" };
   return { view: "home" };
 }
 
@@ -239,8 +374,8 @@ function render() {
   stopHero();
   const p = r.view === "product" ? byId[r.id] : null;
   setAccent(p ? ACCENT[p.id] || DEFAULT_ACCENT : DEFAULT_ACCENT);
-  app.innerHTML = r.view === "product" && p ? productView(p) : r.view === "shop" ? shopView(r.cat) : homeView();
-  document.title = p ? `${fullName(p)} – LOMMIE` : r.view === "shop" ? "Shop – LOMMIE" : "LOMMIE — Streetwear";
+  app.innerHTML = r.view === "product" && p ? productView(p) : r.view === "shop" ? shopView(r.cat) : r.view === "checkout" ? checkoutView() : r.view === "pay" ? payView() : homeView();
+  document.title = p ? `${fullName(p)} – LOMMIE` : r.view === "shop" ? "Shop – LOMMIE" : r.view === "checkout" ? "Checkout – LOMMIE" : r.view === "pay" ? "Payment – LOMMIE" : "LOMMIE — Streetwear";
   $$("[data-link]", $("#nav")).forEach(a => {
     const href = a.getAttribute("href");
     a.classList.toggle("active", href === "#/" ? r.view === "home" : href === "#/shop" && r.view !== "home");
@@ -249,6 +384,8 @@ function render() {
   lastRoute = key;
   if (r.view === "home") startHero();
   if (p) bindProduct(p);
+  if (r.view === "checkout") bindCheckout();
+  if (r.view === "pay") bindPay();
   observe();
   splitHeads();
 }
@@ -405,6 +542,9 @@ function renderCart() {
       <div class="line-end"><span>${money(p.price * l.qty)}</span><button class="link-line" data-rm="${i}">Remove</button></div>
     </div>`;
   }).join("") : `<div class="empty"><span class="mark"></span><p>Your cart is empty</p><a class="btn btn-solid" href="#/shop" data-link>Continue shopping</a></div>`;
+  // keep an open checkout page in step with the cart
+  const sum = $("#coSummary");
+  if (sum) { if (cart.length) sum.innerHTML = summaryView(); else render(); }
 }
 $("#cartItems").addEventListener("click", e => {
   const q = e.target.closest("[data-cq]");
@@ -420,7 +560,7 @@ const closeCart = () => { drawer.classList.remove("open"); scrim.classList.remov
 $("#cartBtn").onclick = openCart;
 $("#closeCart").onclick = closeCart;
 scrim.onclick = () => { closeCart(); closeSearch(); };
-$("#checkout").onclick = () => toast(cart.length ? "Checkout is coming soon — DM us to order" : "Your cart is empty");
+$("#checkout").onclick = () => { if (!cart.length) return toast("Your cart is empty"); closeCart(); location.hash = "#/checkout"; };
 
 // a small photo flies into the cart icon
 function fly(img) {
