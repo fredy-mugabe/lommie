@@ -6,7 +6,8 @@
 // ---------- payment settings ----------
 const CASHTAG = "$ChanceByiringiro1";   // the Cash App account that receives payments
 const SHIPPING_USD = 0;                 // flat shipping fee added at checkout (0 = included in the price)
-const ORDER_EMAIL = "";                 // set this to show an "Email my order" button after checkout
+const ORDER_EMAIL = "Lommie80@gmail.com"; // completed orders are emailed here (through formsubmit.co)
+const NOTIFY_URL = `https://formsubmit.co/ajax/${ORDER_EMAIL}`;
 
 const RWF_PER_USD = 1450;   // rate used when a visitor switches to RWF — set your own
 
@@ -23,6 +24,10 @@ const DESC = {
 
 const PRODUCTS = [
   // faith tees always come first
+  { id: "tee-cross-black", wide: true, cat: "tee", name: "Cross Chain Tee", colour: "Black", price: 40, imgs: ["images/tee-cross-black.jpg"], isNew: true,
+    desc: ["Heavyweight washed cotton", "Studded LOMMIE cross chain print on the front", "Distressed rips on the sleeves and hem", "Oversized boxy fit"] },
+  { id: "tee-cross-white", wide: true, cat: "tee", name: "Cross Chain Tee", colour: "White", price: 40, imgs: ["images/tee-cross-white.jpg"], isNew: true,
+    desc: ["Heavyweight cotton with a grey acid wash", "Studded LOMMIE cross chain print on the front", "Distressed rips on the sleeves and hem", "Oversized boxy fit"] },
   { id: "tee-walk-black", fill: true, cat: "tee", name: "Walk With You Tee",        colour: "Black", price: 40, imgs: ["images/tee-walk-black.jpg"], isNew: true },
   { id: "tee-walk-white", fill: true, cat: "tee", name: "Walk With You Tee",        colour: "White", price: 40, imgs: ["images/tee-walk-white.jpg"], isNew: true },
   { id: "tee-fear",       fill: true, cat: "tee", name: "Fear No Evil Tee",         colour: "White", price: 40, imgs: ["images/tee-fear-no-evil.jpg"] },
@@ -42,9 +47,10 @@ const CATEGORIES = [
 ];
 
 // products in the hero card stack, and the glow colour each one gives the page
-const HERO = ["tee-walk-black", "knit-green", "hoodie-star-red", "pants-purple", "tee-walk-white", "pants-green"];
+const HERO = ["tee-cross-black", "tee-walk-black", "knit-green", "hoodie-star-red", "pants-purple", "tee-walk-white", "pants-green"];
 const DEFAULT_ACCENT = "#ff4d2e";
 const ACCENT = {
+  "tee-cross-black": "#cfd3dc", "tee-cross-white": "#e4e4e4",
   "tee-walk-black": "#b9b9c4", "tee-walk-white": "#e9dcbd", "tee-fear": "#d4d4d4", "tee-heaven": "#f1c25b",
   "knit-green": "#3ddc3a", "hoodie-star-red": "#ff3b30",
   "pants-purple": "#8b5cf6", "pants-green": "#22c55e", "pants-black": "#9ca3af", "pants-red": "#ef4444",
@@ -295,6 +301,10 @@ function payView() {
     <span class="mark"></span>
     <h1>Thank you, ${esc(o.to.name.split(" ")[0])}</h1>
     <p>Order <strong>${o.no}</strong> will be confirmed once we see your ${usd(o.total)} payment on Cash App. Keep your Cash App receipt.</p>
+    ${o.notify === "sent" ? `<p class="notice ok">Your order details were sent to LOMMIE.</p>`
+      : o.notify === "failed" ? `<p class="notice bad">We couldn't send your order details automatically. Please email them to us so we know what to ship.</p>
+        <a class="btn btn-line" href="mailto:${ORDER_EMAIL}?subject=${encodeURIComponent("LOMMIE order " + o.no)}&body=${encodeURIComponent(orderText(o))}">Email my order</a>`
+      : `<p class="notice">Sending your order details to LOMMIE…</p>`}
     <a class="btn btn-solid" href="#/shop">Keep shopping</a>
     <button class="link-line" id="payBack">I haven't paid yet</button>
   </section>`;
@@ -353,14 +363,48 @@ function bindPay() {
   };
   const paid = $("#paidBtn");
   if (paid) paid.onclick = () => {
-    saveOrder({ ...order, sent: true, cart });
+    const already = order.notify === "sent" && order.notified === orderText(order);
+    saveOrder({ ...order, sent: true, cart, notify: already ? "sent" : "sending" });
     cart = []; saveCart(); renderCart(); render(); scrollTo({ top: 0, behavior: "instant" });
+    if (!already) notifyOwner(order);
   };
   const back = $("#payBack");
   if (back) back.onclick = () => {
     if (!cart.length) cart = order.cart || [];
     saveOrder({ ...order, sent: false }); saveCart(); renderCart(); render();
   };
+}
+
+// email the finished order to the shop owner
+async function notifyOwner(o) {
+  const text = orderText(o);
+  let ok = false;
+  try {
+    const res = await fetch(NOTIFY_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        _subject: `New LOMMIE order ${o.no} — ${usd(o.total)} via Cash App`,
+        _template: "table",
+        _captcha: "false",
+        _replyto: o.to.email,
+        Order: o.no,
+        Total: usd(o.total),
+        Items: o.items.map(l => `${l.qty} x ${l.name}, size ${l.size}`).join("; "),
+        Name: o.to.name,
+        Email: o.to.email,
+        Phone: o.to.phone || "-",
+        Address: `${o.to.address}, ${o.to.city}, ${o.to.state} ${o.to.zip}, ${o.to.country}`,
+        Payment: `Customer says they sent ${usd(o.total)} to ${CASHTAG}. Check Cash App before shipping.`,
+      }),
+      signal: AbortSignal.timeout(15000),
+    });
+    const data = await res.json().catch(() => ({}));
+    ok = res.ok && String(data.success) !== "false";
+  } catch {}
+  if (!order || order.no !== o.no) return;
+  saveOrder({ ...order, notify: ok ? "sent" : "failed", notified: ok ? text : "" });
+  if (parse().view === "pay") render();
 }
 
 /* ---------- router ---------- */

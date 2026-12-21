@@ -382,6 +382,9 @@ svg { stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round
 .co-empty .mark { height: 90px; }
 .co-empty h1 { font-size: clamp(30px, 4vw, 48px); }
 .co-empty p { max-width: 46ch; }
+.notice { font-size: 14px; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--line); color: var(--muted); }
+.notice.ok { color: #7ee2a0; border-color: rgba(126, 226, 160, .35); }
+.notice.bad { color: #ffb4a8; border-color: rgba(255, 140, 120, .4); }
 
 /* ---------- footer ---------- */
 .footer { position: relative; margin-top: clamp(64px, 9vw, 120px); border-top: 1px solid var(--line); padding: clamp(48px, 6vw, 80px) var(--pad) 0; overflow: hidden; }
