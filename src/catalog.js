@@ -10,9 +10,9 @@ export const SHIPPING_USD = 0;                 // flat shipping fee added at che
 
 export const PRODUCTS = [
   // faith tees always come first
-  { id: "tee-cross-black", wide: true, cat: "tee", name: "Cross Chain Tee", colour: "Black", price: 40, imgs: ["images/tee-cross-black.jpg"], isNew: true,
+  { id: "tee-cross-black", wide: true, cat: "tee", name: "Cross Chain Tee", colour: "Black", price: 50, imgs: ["images/tee-cross-black.jpg"], isNew: true,
     desc: ["Heavyweight washed cotton", "Studded LOMMIE cross chain print on the front", "Distressed rips on the sleeves and hem", "Oversized boxy fit"] },
-  { id: "tee-cross-white", wide: true, cat: "tee", name: "Cross Chain Tee", colour: "White", price: 40, imgs: ["images/tee-cross-white.jpg"], isNew: true,
+  { id: "tee-cross-white", wide: true, cat: "tee", name: "Cross Chain Tee", colour: "White", price: 50, imgs: ["images/tee-cross-white.jpg"], isNew: true,
     desc: ["Heavyweight cotton with a grey acid wash", "Studded LOMMIE cross chain print on the front", "Distressed rips on the sleeves and hem", "Oversized boxy fit"] },
   { id: "tee-walk-black", fill: true, cat: "tee", name: "Walk With You Tee",        colour: "Black", price: 40, imgs: ["images/tee-walk-black.jpg"], isNew: true },
   { id: "tee-walk-white", fill: true, cat: "tee", name: "Walk With You Tee",        colour: "White", price: 40, imgs: ["images/tee-walk-white.jpg"], isNew: true },
