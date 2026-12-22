@@ -16,8 +16,6 @@ export const PRODUCTS = [
     desc: ["Heavyweight cotton with a grey acid wash", "Studded LOMMIE cross chain print on the front", "Distressed rips on the sleeves and hem", "Oversized boxy fit"] },
   { id: "tee-walk-black", fill: true, cat: "tee", name: "Walk With You Tee",        colour: "Black", price: 40, imgs: ["images/tee-walk-black.jpg"], isNew: true },
   { id: "tee-walk-white", fill: true, cat: "tee", name: "Walk With You Tee",        colour: "White", price: 40, imgs: ["images/tee-walk-white.jpg"], isNew: true },
-  { id: "tee-fear",       fill: true, cat: "tee", name: "Fear No Evil Tee",         colour: "White", price: 40, imgs: ["images/tee-fear-no-evil.jpg"] },
-  { id: "tee-heaven",     fill: true, cat: "tee", name: "Heaven / Philippians Tee", colour: "White", price: 40, imgs: ["images/tee-heaven.jpg"] },
   { id: "knit-green", fill: true, cat: "knit", name: "Fuzzy Knit Sweater", colour: "Green", price: 100, imgs: ["images/knit-green-script.jpg", "images/knit-green-star.jpg"], isNew: true },
   { id: "hoodie-star-red", wide: true, desc: ["Washed heavyweight fleece", "Distressed star mark on the chest", "Kangaroo pocket, double-layer hood", "Boxy fit with dropped shoulders"], cat: "hoodie", name: "Star Hoodie", colour: "Faded Red", price: 50, imgs: ["images/hoodie-star-red.jpg", "images/hoodie-star-red-back.jpg"], isNew: true },
   { id: "pants-purple", fill: true, cat: "pants", name: "Outline Logo Track Pants", colour: "Purple", price: 80, imgs: ["images/pants-purple.jpg"], isNew: true },

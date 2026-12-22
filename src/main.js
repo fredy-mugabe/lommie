@@ -28,7 +28,7 @@ const HERO = ["tee-cross-black", "tee-walk-black", "knit-green", "hoodie-star-re
 const DEFAULT_ACCENT = "#ff4d2e";
 const ACCENT = {
   "tee-cross-black": "#cfd3dc", "tee-cross-white": "#e4e4e4",
-  "tee-walk-black": "#b9b9c4", "tee-walk-white": "#e9dcbd", "tee-fear": "#d4d4d4", "tee-heaven": "#f1c25b",
+  "tee-walk-black": "#b9b9c4", "tee-walk-white": "#e9dcbd",
   "knit-green": "#3ddc3a", "hoodie-star-red": "#ff3b30",
   "pants-purple": "#8b5cf6", "pants-green": "#22c55e", "pants-black": "#9ca3af", "pants-red": "#ef4444",
 };

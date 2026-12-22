@@ -48,7 +48,7 @@ test("an order is priced from the catalog, not from the browser", async () => {
 
 test("the same product and size are merged into one line", async () => {
   const { call } = setup();
-  const r = await call("POST", "/api/orders", form({ items: [{ id: "tee-fear", size: "S", qty: 1 }, { id: "tee-fear", size: "S", qty: 2 }] }));
+  const r = await call("POST", "/api/orders", form({ items: [{ id: "tee-walk-white", size: "S", qty: 1 }, { id: "tee-walk-white", size: "S", qty: 2 }] }));
   assert.equal(r.data.items.length, 1);
   assert.equal(r.data.items[0].qty, 3);
   assert.equal(r.data.total, 120);
@@ -59,11 +59,11 @@ test("bad orders are refused with a clear message", async () => {
   const cases = [
     [form({ items: [] }), /cart is empty/],
     [form({ items: [{ id: "nope", size: "M", qty: 1 }] }), /no longer available/],
-    [form({ items: [{ id: "tee-fear", size: "XXL", qty: 1 }] }), /choose a size/],
-    [form({ items: [{ id: "tee-fear", size: "M", qty: 0 }] }), /quantity/],
-    [form({ items: [{ id: "tee-fear", size: "M", qty: 1.5 }] }), /quantity/],
-    [form({ items: [{ id: "tee-fear", size: "M", qty: 11 }] }), /up to 10/],
-    [form({ items: Array.from({ length: 21 }, () => ({ id: "tee-fear", size: "M", qty: 1 })) }), /Too many/],
+    [form({ items: [{ id: "tee-walk-white", size: "XXL", qty: 1 }] }), /choose a size/],
+    [form({ items: [{ id: "tee-walk-white", size: "M", qty: 0 }] }), /quantity/],
+    [form({ items: [{ id: "tee-walk-white", size: "M", qty: 1.5 }] }), /quantity/],
+    [form({ items: [{ id: "tee-walk-white", size: "M", qty: 11 }] }), /up to 10/],
+    [form({ items: Array.from({ length: 21 }, () => ({ id: "tee-walk-white", size: "M", qty: 1 })) }), /Too many/],
     [form({ contact: { email: "not-an-email" } }), /valid email/],
     [form({ contact: { email: "a@b.com", phone: "call me" } }), /phone/],
     [form({ ship: { ...form().ship, city: "" } }), /fill in city/i],
