@@ -18,6 +18,7 @@ export const PRODUCTS = [
   { id: "tee-walk-white", fill: true, cat: "tee", name: "Walk With You Tee",        colour: "White", price: 40, imgs: ["images/tee-walk-white.jpg"], isNew: true },
   { id: "knit-green", fill: true, cat: "knit", name: "Fuzzy Knit Sweater", colour: "Green", price: 100, imgs: ["images/knit-green-script.jpg", "images/knit-green-star.jpg"], isNew: true },
   { id: "hoodie-star-red", wide: true, desc: ["Washed heavyweight fleece", "Distressed star mark on the chest", "Kangaroo pocket, double-layer hood", "Boxy fit with dropped shoulders"], cat: "hoodie", name: "Star Hoodie", colour: "Faded Red", price: 50, imgs: ["images/hoodie-star-red.jpg", "images/hoodie-star-red-back.jpg"], isNew: true },
+  { id: "hoodie-star-black", wide: true, desc: ["Washed heavyweight fleece", "Distressed star mark on the chest", "Kangaroo pocket, double-layer hood", "Boxy fit with dropped shoulders"], cat: "hoodie", name: "Star Hoodie", colour: "Washed Black", price: 50, imgs: ["images/hoodie-star-black.jpg"], isNew: true },
   { id: "pants-purple", fill: true, cat: "pants", name: "Outline Logo Track Pants", colour: "Purple", price: 80, imgs: ["images/pants-purple.jpg"], isNew: true },
   { id: "pants-green",  fill: true, cat: "pants", name: "Outline Logo Track Pants", colour: "Green",  price: 80, imgs: ["images/pants-green.jpg"], isNew: true },
   { id: "pants-black",  fill: true, cat: "pants", name: "Outline Logo Track Pants", colour: "Black",  price: 80, imgs: ["images/pants-black.jpg"], isNew: true },
