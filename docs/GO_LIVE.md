@@ -38,7 +38,7 @@ The site is on Vercel: <https://lommie-sage.vercel.app>. In <https://vercel.com>
 | `GMAIL_APP_PASSWORD` | the app password from step 1 |
 | `OWNER_EMAIL` | `Lommie80@gmail.com` (where new orders are sent) |
 
-4. **Publish again**, because new settings only apply to new deployments: **Deployments →** newest one **→ ⋯ → Redeploy**, for Production.
+4. **Publish it.** Do this last, because new settings only apply to new deployments: **Deployments →** newest one **→ ⋯ → Promote to Production**. If it is already in production, choose **Redeploy** instead.
 
 ## 3. Check that it works
 
