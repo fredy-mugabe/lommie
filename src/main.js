@@ -30,7 +30,7 @@ const ACCENT = {
   "tee-cross-black": "#cfd3dc", "tee-cross-white": "#e4e4e4",
   "tee-walk-black": "#b9b9c4", "tee-walk-white": "#e9dcbd",
   "knit-green": "#3ddc3a", "hoodie-star-red": "#ff3b30", "hoodie-star-black": "#c4c4cc",
-  "hoodie-zip-brown": "#b5654a", "hoodie-zip-red": "#ff2d4f", "hoodie-zip-black": "#b8b8c8", "hoodie-zip-blue": "#4f8bff",
+  "hoodie-zip-brown": "#b5654a", "hoodie-zip-red": "#ff2d4f", "hoodie-zip-black": "#b8b8c8", "hoodie-zip-blue": "#4f8bff", "hoodie-zip-pink": "#ff3fa8",
   "pants-purple": "#8b5cf6", "pants-green": "#22c55e", "pants-black": "#9ca3af", "pants-red": "#ef4444",
 };
 
