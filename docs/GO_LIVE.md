@@ -23,12 +23,13 @@ Google only lets websites send email with an *app password*, never the normal pa
 3. Open <https://myaccount.google.com/apppasswords>, type the name `LOMMIE shop` and click **Create**.
 4. Copy the 16-letter password Google shows. Keep it private: anyone who has it can send email as you.
 
-## 2. Put the site on Netlify (free)
+## 2. Set up the Vercel project
 
-1. Create an account at <https://app.netlify.com> and sign in with GitHub.
-2. Click **Add new project → Import an existing project → GitHub**, then choose `fredy-mugabe/lommie`.
-3. Set **Branch to deploy** to `design-v5`, the branch with the current design. Netlify reads everything else from `netlify.toml`.
-4. Before the first deploy, open **Site configuration → Environment variables** and add:
+The site is on Vercel: <https://lommie-sage.vercel.app>. In <https://vercel.com>, open the **lommie** project.
+
+1. **Make `design-v5` the live branch.** In **Settings**, find **Production Branch** (under Environments → Production, or Git) and set it to `design-v5`. Every push then updates the live site.
+2. **Add a place to keep orders.** Open **Storage**, choose **Upstash → Redis**, pick the free plan and connect it to the **lommie** project. Vercel adds its address and token by itself.
+3. **Add your passwords.** In **Settings → Environment Variables**, add these for **Production**:
 
 | Name | Value |
 | --- | --- |
@@ -37,18 +38,14 @@ Google only lets websites send email with an *app password*, never the normal pa
 | `GMAIL_APP_PASSWORD` | the app password from step 1 |
 | `OWNER_EMAIL` | `Lommie80@gmail.com` (where new orders are sent) |
 
-5. Click **Deploy**. Netlify gives the site an address like `https://lommie.netlify.app`. You can rename it, or connect your own domain later.
-
-Orders are stored in **Netlify Blobs**, which is built in, so there is no database to set up.
+4. **Publish again**, because new settings only apply to new deployments: **Deployments →** newest one **→ ⋯ → Redeploy**, for Production.
 
 ## 3. Check that it works
 
-1. Open `https://YOUR-SITE.netlify.app/api/health`. It should show `"email":true,"admin":true`. If either says `false`, check the environment variables, then redeploy (**Deploys → Trigger deploy**).
+1. Open <https://lommie-sage.vercel.app/api/health>. It should show `"storage":true,"email":true,"admin":true`. If one says `false`, that setting is missing: add it and redeploy.
 2. Place a test order on the site with your own email, and click **I've sent the payment** without paying.
-3. You should get two emails: the new-order email at Lommie80@gmail.com and the confirmation at your address.
-4. Open `https://YOUR-SITE.netlify.app/admin.html`, log in, and **Cancel** the test order.
-
-Every push to `design-v5` updates the live site automatically.
+3. You should get two emails: the new-order email at Lommie80@gmail.com and the confirmation at your address. Check spam too.
+4. Open <https://lommie-sage.vercel.app/admin.html>, log in, and **Cancel** the test order.
 
 ## Working on your computer
 

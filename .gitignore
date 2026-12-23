@@ -1,9 +1,9 @@
 node_modules
 dist
 
-# backend: saved orders while developing, secrets, Netlify local files
+# backend: saved orders while developing, secrets, Vercel local files
 .data
 .env
 .env.*
 !.env.example
-.netlify
+.vercel

@@ -2,11 +2,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtemp, rm, readFile } from "node:fs/promises";
+import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createApp } from "./app.js";
 import { memoryStore, fileStore } from "./stores.js";
 import { createMailer } from "./mailer.js";
+import { redisStore } from "./redis-store.js";
 import { PRODUCTS } from "../src/catalog.js";
 
 const ADMIN = "test-admin-password-123";
@@ -266,4 +268,67 @@ test("the Gmail mailer builds a real message (sent to a test transport, not the 
   assert.match(raw, /^From: LOMMIE <shop@example\.com>$/m);
   assert.match(raw, /^To: buyer@example\.com$/m);
   assert.match(raw, /^Reply-To: "Eve \\"Q\\" Buyer" <eve@example\.com>$/m);
+});
+
+// a small stand-in for Upstash Redis, so the Vercel function can be tested without the internet
+async function fakeUpstash() {
+  const data = new Map();
+  const server = createServer(async (req, res) => {
+    let raw = ""; for await (const c of req) raw += c;
+    const send = (code, body) => { res.statusCode = code; res.end(JSON.stringify(body)); };
+    if (req.headers.authorization !== "Bearer t0k") return send(401, { error: "Unauthorized" });
+    const [cmd, ...a] = JSON.parse(raw);
+    if (cmd === "GET") return send(200, { result: data.get(a[0]) ?? null });
+    if (cmd === "SET") { data.set(a[0], a[1]); return send(200, { result: "OK" }); }
+    if (cmd === "MGET") return send(200, { result: a.map(k => data.get(k) ?? null) });
+    if (cmd === "SCAN") {   // two keys per page, to exercise the paging
+      const all = [...data.keys()], from = Number(a[0]), next = from + 2;
+      return send(200, { result: [String(next >= all.length ? 0 : next), all.slice(from, next).filter(k => k.startsWith(a[2].slice(0, -1)))] });
+    }
+    send(400, { error: "ERR unknown command" });
+  });
+  await new Promise(r => server.listen(0, "127.0.0.1", r));
+  return { data, server, url: "http://127.0.0.1:" + server.address().port };
+}
+
+test("the Vercel function takes a whole order, with rewritten and plain paths", async () => {
+  const redis = await fakeUpstash();
+  Object.assign(process.env, { STORAGE_KV_REST_API_URL: redis.url, STORAGE_KV_REST_API_TOKEN: "t0k", ADMIN_PASSWORD: ADMIN, GMAIL_USER: "", GMAIL_APP_PASSWORD: "" });
+  try {
+    const fn = await import("../api/index.js?full");
+    const call = async (method, path, body, auth) => {
+      const res = await fn[method](new Request("https://shop.test" + path, { method, body: body && JSON.stringify(body), headers: { ...(body ? { "Content-Type": "application/json" } : {}), ...(auth ? { Authorization: "Bearer " + ADMIN } : {}) } }));
+      return { status: res.status, data: await res.json() };
+    };
+    assert.deepEqual((await call("GET", "/api/health")).data, { ok: true, storage: true, email: false, admin: true });
+    assert.equal((await call("GET", "/api?path=health")).data.ok, true);
+    const nos = [];
+    for (let i = 0; i < 5; i++) {
+      const a = await call("POST", i % 2 ? "/api/orders" : "/api?path=orders", form());
+      assert.equal(a.status, 201);
+      nos.push(a.data.no);
+      const paid = i % 2 ? `/api/orders/${a.data.no}/paid` : `/api/index?path=orders/${a.data.no}/paid`;
+      assert.equal((await call("POST", paid, { token: a.data.token })).data.status, "payment_claimed");
+    }
+    assert.equal((await call("POST", "/api/subscribe", { email: "fan@example.com" })).status, 200);
+    assert.equal((await call("GET", "/api?path=admin/orders")).status, 401);
+    const list = await call("GET", "/api?path=admin/orders", null, true);
+    assert.deepEqual(list.data.orders.map(o => o.no).sort(), nos.sort());
+    assert.equal((await call("GET", "/api/admin/subscribers", null, true)).data.subscribers.length, 1);
+    assert.equal((await call("PATCH", "/api?path=admin/orders/" + nos[0], { status: "shipped" }, true)).data.order.status, "shipped");
+  } finally { redis.server.close(); redis.server.closeAllConnections(); }
+});
+
+test("without storage, checkout says so clearly; a storage failure never looks like a saved order", async () => {
+  const post = app => app(new Request("http://x/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form()) }));
+  assert.equal(redisStore({}), null);
+  const off = await post(createApp({ store: redisStore({}) }));
+  assert.equal(off.status, 503);
+  assert.match((await off.json()).error, /isn't open yet/);
+  const redis = await fakeUpstash();
+  try {
+    const bad = await post(createApp({ store: redisStore({ UPSTASH_REDIS_REST_URL: redis.url, UPSTASH_REDIS_REST_TOKEN: "wrong" }) }));
+    assert.equal(bad.status, 500);
+    assert.equal(redis.data.size, 0);
+  } finally { redis.server.close(); redis.server.closeAllConnections(); }
 });

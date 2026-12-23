@@ -1,4 +1,4 @@
-/* Places to keep orders while developing. On Netlify, Netlify Blobs is used instead (netlify/functions/api.mjs). */
+/* Places to keep orders while developing. On Vercel, server/redis-store.js is used instead. */
 import { mkdir, readFile, readdir, writeFile, rename } from "node:fs/promises";
 import { join, dirname } from "node:path";
 

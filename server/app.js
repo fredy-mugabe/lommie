@@ -1,11 +1,11 @@
 /* ============================================================
    LOMMIE backend: orders, order emails and the admin API.
-   The same code runs on Netlify (netlify/functions/api.mjs)
+   The same code runs on Vercel (api/index.js)
    and inside `npm run dev` (see vite.config.js).
 
    createApp({ store, mailer, env }) returns a function that takes
    a web Request and returns a web Response.
-     store  – { get(key), set(key, value), list(prefix) } saving JSON
+     store  – { get(key), set(key, value), list(prefix) } saving JSON, or null when not set up
      mailer – { send({ to, subject, html, text, replyTo }) } or null
      env    – ADMIN_PASSWORD, OWNER_EMAIL
    ============================================================ */
@@ -193,7 +193,7 @@ export function createApp({ store, mailer = null, env = {}, now = () => new Date
 
   async function listAll(prefix) {
     const keys = await store.list(prefix);
-    return (await Promise.all(keys.map(k => store.get(k)))).filter(Boolean);
+    return (store.getMany ? await store.getMany(keys) : await Promise.all(keys.map(k => store.get(k)))).filter(Boolean);
   }
 
   // PATCH /api/admin/orders/:no — the owner changes the status; the customer hears about paid and shipped
@@ -227,7 +227,8 @@ export function createApp({ store, mailer = null, env = {}, now = () => new Date
     const path = url.pathname.replace(/\/+$/, "");
     const m = request.method;
     const parts = path.split("/").slice(2);   // "/api/orders/X/paid" -> ["orders", "X", "paid"]
-    if (path === "/api/health" && m === "GET") return json(200, { ok: true, email: !!mailer, admin: (env.ADMIN_PASSWORD || "").length >= 10 });
+    if (path === "/api/health" && m === "GET") return json(200, { ok: true, storage: !!store, email: !!mailer, admin: (env.ADMIN_PASSWORD || "").length >= 10 });
+    if (!store) throw new HttpError(503, "Online checkout isn't open yet. Please message us on Instagram to order.");
     if (path === "/api/orders" && m === "POST") return placeOrder(await readBody(request));
     if (parts[0] === "orders" && parts.length === 3 && parts[2] === "paid" && m === "POST") return claimPaid(parts[1], await readBody(request), url.origin);
     if (path === "/api/subscribe" && m === "POST") return subscribe(await readBody(request));

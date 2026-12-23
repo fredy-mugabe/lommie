@@ -8,13 +8,13 @@ export default defineConfig(({ mode }) => {
     // relative paths, so the built site works from any folder or host
     base: "./",
     // host: true lets phones on the same Wi-Fi open the site (see the "Network" address in the terminal)
-    server: { port: 5173, host: true, watch: { ignored: ["**/.data/**", "**/.netlify/**"] } },
+    server: { port: 5173, host: true, watch: { ignored: ["**/.data/**", "**/.vercel/**"] } },
     build: { rollupOptions: { input: { main: "index.html", admin: "admin.html" } } },
     plugins: [devApi(env)],
   };
 });
 
-// runs the same backend as Netlify inside `npm run dev`; orders are saved in the .data folder
+// runs the same backend as Vercel inside `npm run dev`; orders are saved in the .data folder
 function devApi(env) {
   return {
     name: "lommie-dev-api",
