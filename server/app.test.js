@@ -332,3 +332,10 @@ test("without storage, checkout says so clearly; a storage failure never looks l
     assert.equal(redis.data.size, 0);
   } finally { redis.server.close(); redis.server.closeAllConnections(); }
 });
+
+test("every product photo has its light copies", async () => {
+  for (const src of PRODUCTS.flatMap(p => p.imgs)) for (const size of ["s", "m", "l"]) {
+    const f = "public/" + src.replace(/images\/([^/]+)\.\w+$/, `images/opt/$1-${size}.webp`);
+    assert.ok((await readFile(f)).length > 500, f + " is missing: run npm run images");
+  }
+});

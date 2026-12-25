@@ -70,11 +70,15 @@ $("#curLabel").textContent = $("#mmCur span").textContent = currency;
 
 /* ---------- product card ---------- */
 const absUrl = src => new URL(src, document.baseURI).href;
+// light copies of a photo, made by scripts/optimize-images.js: s = cart, m = cards, l = product page
+const pic = (src, size) => src.replace(/images\/([^/]+)\.\w+$/, `images/opt/$1-${size}.webp`);
+const picSet = (src, sizes) => `src="${pic(src, "m")}" srcset="${pic(src, "m")} 720w, ${pic(src, "l")} 1080w" sizes="${sizes}"`;
+const CARD = "(max-width: 760px) 50vw, 25vw";
 const card = (p, i = 0) => `
   <a class="card" href="#/p/${p.id}" data-reveal style="--d:${i % 4}" data-id="${p.id}">
-    <div class="card-img${p.imgs[1] ? " has-alt" : ""}${p.fill ? " fill" : ""}${p.wide ? " wide" : ""}"${p.wide ? ` style="--photo:url(${absUrl(p.imgs[0])})"` : ""}>
-      <img class="main" src="${p.imgs[0]}" alt="${fullName(p)}" loading="lazy">
-      ${p.imgs[1] ? `<img class="alt" src="${p.imgs[1]}" alt="" loading="lazy">` : ""}
+    <div class="card-img${p.imgs[1] ? " has-alt" : ""}${p.fill ? " fill" : ""}${p.wide ? " wide" : ""}"${p.wide ? ` style="--photo:url(${absUrl(pic(p.imgs[0], "s"))})"` : ""}>
+      <img class="main" ${picSet(p.imgs[0], CARD)} alt="${fullName(p)}" loading="lazy">
+      ${p.imgs[1] ? `<img class="alt" ${picSet(p.imgs[1], CARD)} alt="" loading="lazy">` : ""}
       ${p.was ? `<span class="badge">Sale</span>` : p.isNew ? `<span class="badge badge-new">New</span>` : ""}
       <span class="choose" data-quick="${p.id}">Choose</span>
     </div>
@@ -102,7 +106,7 @@ function homeView() {
       </div>
       <div class="stage" id="stage">
         <div class="stage-cards" id="stageCards">
-          ${HERO.map((id, i) => { const p = byId[id]; return `<a class="st-card${p.fill ? " fill" : ""}${p.wide ? " wide" : ""}" href="#/p/${id}" data-link data-i="${i}"${p.wide ? ` style="--photo:url(${absUrl(p.imgs[0])})"` : ""}><img src="${p.imgs[0]}" alt="${fullName(p)}"></a>`; }).join("")}
+          ${HERO.map((id, i) => { const p = byId[id]; return `<a class="st-card${p.fill ? " fill" : ""}${p.wide ? " wide" : ""}" href="#/p/${id}" data-link data-i="${i}"${p.wide ? ` style="--photo:url(${absUrl(pic(p.imgs[0], "s"))})"` : ""}><img ${picSet(p.imgs[0], "(max-width: 760px) 60vw, 360px")} alt="${fullName(p)}"></a>`; }).join("")}
         </div>
         <div class="stage-bar">
           <button class="st-arrow" data-step="-1" aria-label="Previous product"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -133,14 +137,14 @@ function homeView() {
       ${[["tee", "Faith Tees", "images/tee-walk-white.jpg"], ["pants", "Track Pants", "images/pants-purple.jpg"], ["knit", "Fuzzy Knit", "images/knit-green-script.jpg"]]
         .map(([c, t, img], i) => `
         <a class="coll" href="#/shop?c=${c}" data-reveal style="--d:${i}">
-          <img src="${img}" alt="" loading="lazy">
+          <img ${picSet(img, "(max-width: 760px) 100vw, 33vw")} alt="" loading="lazy">
           <span class="coll-label">${t}<svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
         </a>`).join("")}
     </div>
   </section>
 
   <section class="faith" id="faith">
-    <div class="faith-img" data-reveal><img src="images/tee-walk-black.jpg" alt="Walk With You Tee in black, back print" loading="lazy"></div>
+    <div class="faith-img" data-reveal><img ${picSet("images/tee-walk-black.jpg", "(max-width: 760px) 100vw, 50vw")} alt="Walk With You Tee in black, back print" loading="lazy"></div>
     <div class="faith-copy" data-reveal data-ghost="FAITH">
       <span class="eyebrow">The faith collection</span>
       <blockquote id="verse" data-text="Lord. I will fear no evil as I walk with you…">Lord. I will fear no evil as I walk with you…</blockquote>
@@ -178,13 +182,13 @@ function productView(p) {
   return `
   <section class="wrap pdp">
     <div class="gallery">
-      <div class="gallery-main${p.fill ? " fill" : ""}${p.wide ? " wide" : ""}" id="galMain"${p.wide ? ` style="--photo:url(${absUrl(p.imgs[0])})"` : ""}>
-        ${p.imgs.map((src, i) => `<img src="${src}" alt="${fullName(p)}${i ? " — back" : ""}" class="${i === 0 ? "on" : ""}" ${i === 0 ? 'style="view-transition-name:product-img"' : ""}>`).join("")}
+      <div class="gallery-main${p.fill ? " fill" : ""}${p.wide ? " wide" : ""}" id="galMain"${p.wide ? ` style="--photo:url(${absUrl(pic(p.imgs[0], "s"))})"` : ""}>
+        ${p.imgs.map((src, i) => `<img ${picSet(src, "(max-width: 960px) 100vw, 60vw")} alt="${fullName(p)}${i ? " — back" : ""}" class="${i === 0 ? "on" : ""}" ${i === 0 ? 'style="view-transition-name:product-img"' : ""}>`).join("")}
         ${p.imgs.length > 1 ? `<span class="pill" id="galCount">1 / ${p.imgs.length}</span>
           <button class="gal-arrow prev" aria-label="Previous photo" data-gal="-1"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
           <button class="gal-arrow next" aria-label="Next photo" data-gal="1"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>` : ""}
       </div>
-      ${p.imgs.length > 1 ? `<div class="thumbs">${p.imgs.map((src, i) => `<button class="${i === 0 ? "on" : ""}" data-thumb="${i}" aria-label="Photo ${i + 1}"><img src="${src}" alt=""></button>`).join("")}</div>` : ""}
+      ${p.imgs.length > 1 ? `<div class="thumbs">${p.imgs.map((src, i) => `<button class="${i === 0 ? "on" : ""}" data-thumb="${i}" aria-label="Photo ${i + 1}"><img src="${pic(src, "s")}" alt=""></button>`).join("")}</div>` : ""}
     </div>
     <div class="info">
       <h1 class="pdp-title">${fullName(p).toUpperCase()}</h1>
@@ -246,7 +250,7 @@ const showError = (el, msg) => { el.textContent = msg; el.hidden = !msg; };
 const summaryView = () => `
   <h2>Order summary</h2>
   ${cart.map(l => { const p = byId[l.id]; return `
-    <div class="co-line"><span class="co-pic"><img src="${p.imgs[0]}" alt=""><b>${l.qty}</b></span>
+    <div class="co-line"><span class="co-pic"><img src="${pic(p.imgs[0], "s")}" alt=""><b>${l.qty}</b></span>
       <div><strong>${fullName(p)}</strong><span class="muted">Size ${l.size}</span></div><span>${usd(p.price * l.qty)}</span></div>`; }).join("")}
   <div class="co-row"><span>Subtotal</span><span>${usd(cartSum())}</span></div>
   <div class="co-row"><span>Shipping</span><span>${SHIPPING_USD ? usd(SHIPPING_USD) : "Included"}</span></div>
@@ -559,7 +563,7 @@ function renderCart() {
   $("#cartItems").innerHTML = cart.length ? cart.map((l, i) => {
     const p = byId[l.id];
     return `<div class="line">
-      <img src="${p.imgs[0]}" alt="">
+      <img src="${pic(p.imgs[0], "s")}" alt="">
       <div><strong>${fullName(p)}</strong><span class="muted">Size ${l.size}</span>
         <div class="qty small-qty"><button data-cq="${i}" data-d="-1" aria-label="Decrease">−</button><span>${l.qty}</span><button data-cq="${i}" data-d="1" aria-label="Increase">+</button></div></div>
       <div class="line-end"><span>${money(p.price * l.qty)}</span><button class="link-line" data-rm="${i}">Remove</button></div>
@@ -611,7 +615,7 @@ function runSearch() {
   const q = sInput.value.trim().toLowerCase();
   const list = (q ? PRODUCTS.filter(p => (fullName(p) + " " + p.cat).toLowerCase().includes(q)) : PRODUCTS.filter(p => p.isNew)).slice(0, 6);
   $("#searchResults").innerHTML = (q ? "" : `<p class="eyebrow">Popular right now</p>`) + (list.length
-    ? list.map((p, i) => `<a href="#/p/${p.id}" class="result" style="--d:${i}"><img src="${p.imgs[0]}" alt=""><span>${fullName(p)}</span><span data-price="${p.id}">${priceHTML(p)}</span></a>`).join("")
+    ? list.map((p, i) => `<a href="#/p/${p.id}" class="result" style="--d:${i}"><img src="${pic(p.imgs[0], "s")}" alt=""><span>${fullName(p)}</span><span data-price="${p.id}">${priceHTML(p)}</span></a>`).join("")
     : `<p class="muted">No products match “${sInput.value}”.</p>`);
 }
 $("#searchBtn").onclick = openSearch;
