@@ -652,7 +652,7 @@ if (!RM) setInterval(() => { ann[annI].classList.replace("on", "out"); const pre
 /* ---------- scroll reveals ---------- */
 const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
-}), { threshold: .12, rootMargin: "0px 0px -6% 0px" }) : null;
+}), { threshold: 0, rootMargin: "0px 0px 10% 0px" }) : null;
 function observe() { $$("[data-reveal]:not(.in)").forEach(el => io ? io.observe(el) : el.classList.add("in")); }
 
 // headings rise in word by word
