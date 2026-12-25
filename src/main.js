@@ -20,7 +20,7 @@ const DESC = {
 
 
 const CATEGORIES = [
-  ["all", "All"], ["tee", "Faith tees"], ["new", "New in"], ["knit", "Knitwear"], ["hoodie", "Hoodies"], ["pants", "Track pants"],
+  ["all", "All"], ["tee", "Faith tees"], ["logotee", "Logo tees"], ["new", "New in"], ["knit", "Knitwear"], ["hoodie", "Hoodies"], ["pants", "Track pants"],
 ];
 
 // products in the hero card stack, and the glow colour each one gives the page
@@ -28,6 +28,7 @@ const HERO = ["tee-cross-black", "tee-walk-black", "knit-green", "hoodie-star-re
 const DEFAULT_ACCENT = "#ff4d2e";
 const ACCENT = {
   "tee-cross-black": "#cfd3dc", "tee-cross-white": "#e4e4e4",
+  "tee-arch-red": "#ff2a2a", "tee-arch-brown": "#a86a4c", "tee-arch-black": "#b4b4bc", "tee-arch-white": "#e6e6ea",
   "tee-walk-black": "#b9b9c4", "tee-walk-white": "#e9dcbd",
   "knit-green": "#3ddc3a", "hoodie-star-red": "#ff3b30", "hoodie-star-black": "#c4c4cc",
   "hoodie-zip-brown": "#b5654a", "hoodie-zip-red": "#ff2d4f", "hoodie-zip-black": "#b8b8c8", "hoodie-zip-blue": "#4f8bff", "hoodie-zip-pink": "#ff3fa8",
