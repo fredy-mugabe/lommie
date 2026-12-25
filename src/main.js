@@ -650,8 +650,17 @@ ann[0].classList.add("on");
 if (!RM) setInterval(() => { ann[annI].classList.replace("on", "out"); const prev = annI; setTimeout(() => ann[prev].classList.remove("out"), 700); annI = (annI + 1) % ann.length; ann[annI].classList.add("on"); }, 3500);
 
 /* ---------- scroll reveals ---------- */
+// a product waits for its photo (at most 0.7s), so the photo never pops in halfway through
+function reveal(el) {
+  const img = el.matches(".card") && $("img.main", el);
+  const show = () => el.classList.add("in");
+  if (!img || (img.complete && img.naturalWidth)) return show();
+  img.addEventListener("load", show, { once: true });
+  img.addEventListener("error", show, { once: true });
+  setTimeout(show, 700);
+}
 const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
-  if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+  if (e.isIntersecting) { io.unobserve(e.target); reveal(e.target); }
 }), { threshold: 0, rootMargin: "0px 0px 10% 0px" }) : null;
 function observe() { $$("[data-reveal]:not(.in)").forEach(el => io ? io.observe(el) : el.classList.add("in")); }
 

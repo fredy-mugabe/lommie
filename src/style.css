@@ -17,7 +17,7 @@
   --ease: cubic-bezier(.2, .8, .2, 1);
   --ease-io: cubic-bezier(.76, 0, .24, 1);
   --pad: clamp(16px, 3.2vw, 48px);
-  transition: --accent 1.4s ease;
+  transition: --accent .6s ease;
 }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; background: var(--bg); }
@@ -226,10 +226,10 @@ svg { stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round
 .card:hover .has-alt img.main { opacity: 0; }
 .card:hover .card-img .alt { opacity: 1; transform: none; }
 .badge { position: absolute; top: 10px; right: 10px; font-size: 13px; color: var(--ink); z-index: 1; }
-.badge-new { background: rgba(10, 10, 10, .7); color: var(--ink); border: 1px solid var(--line2); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+.badge-new { background: rgba(10, 10, 10, .78); color: var(--ink); border: 1px solid var(--line2);
              font-size: 11px; font-weight: 600; letter-spacing: .06em; padding: 3px 9px; border-radius: 20px; text-transform: uppercase; }
-.choose { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 1; height: 42px; display: grid; place-items: center; border-radius: 30px; background: rgba(10, 10, 10, .72);
-          -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 1px solid var(--line2); color: var(--ink); font-size: 14px; font-weight: 500;
+.choose { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 1; height: 42px; display: grid; place-items: center; border-radius: 30px; background: rgba(10, 10, 10, .85);
+          border: 1px solid var(--line2); color: var(--ink); font-size: 14px; font-weight: 500;
           transform: translateY(140%); transition: transform .5s var(--ease), background .2s, color .2s; }
 .card:hover .choose { transform: none; }
 .choose:hover { background: var(--ink); color: var(--on-ink); }
@@ -237,13 +237,9 @@ svg { stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round
 .card:hover h3 { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .price { font-size: 14px; font-weight: 600; color: var(--ink); display: inline-flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
 .price s { font-weight: 400; color: var(--muted); }
-/* photos reveal from below as you scroll */
-.motion .card[data-reveal] .card-img { clip-path: inset(100% 0 0 0 round 14px); transition: clip-path .45s var(--ease), box-shadow .3s, translate .3s var(--ease); transition-delay: calc(var(--d, 0) * 35ms), 0s, 0s; }
-.motion .card[data-reveal] .card-img img.main { scale: 1.12; transition: transform .5s var(--ease), opacity .3s, scale .55s var(--ease); transition-delay: 0s, 0s, calc(var(--d, 0) * 35ms); }
-.motion .card[data-reveal] h3, .motion .card[data-reveal] [data-price] { opacity: 0; transform: translateY(10px); transition: opacity .3s, transform .35s var(--ease); transition-delay: calc(var(--d, 0) * 35ms + .1s); }
-.motion .card.in .card-img { clip-path: inset(0 round 14px); }
-.motion .card.in .card-img img.main { scale: 1; }
-.motion .card.in h3, .motion .card.in [data-price] { opacity: 1; transform: none; }
+/* products fade in and rise as one piece; only opacity and transform move, which phones draw smoothly */
+.motion .card[data-reveal]:not(.in) { opacity: 0; transform: translateY(14px); }
+.motion .card.in { transition: opacity .35s ease-out, transform .4s var(--ease); transition-delay: calc(var(--d, 0) * 30ms); }
 
 /* generic reveal */
 .motion [data-reveal]:not(.card):not(.block-head) { opacity: 0; transform: translateY(30px); transition: opacity .4s, transform .5s var(--ease); transition-delay: calc(var(--d, 0) * 40ms); }
@@ -334,11 +330,12 @@ svg { stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round
 .sizes-table th { color: var(--ink); }
 .sizes-table td:first-child { text-align: left; color: var(--muted); }
 ::view-transition-old(product-img), ::view-transition-new(product-img) { animation-duration: .35s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
-::view-transition-old(root) { animation: .15s ease both vt-out; }
-::view-transition-new(root) { animation: .28s cubic-bezier(.2,.8,.2,1) both vt-in; }
-@keyframes vt-out { to { opacity: 0; transform: translateY(-14px); } }
+::view-transition-old(root) { animation: .12s ease both page-out; }
+::view-transition-new(root) { animation: .2s ease both page-in; }
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; } }
 @keyframes vt-in { from { opacity: 0; transform: translateY(18px); } }
-#app.enter { animation: vt-in .5s var(--ease); }
+#app.enter { animation: page-in .2s ease; }
 
 /* ---------- checkout & payment ---------- */
 .checkout { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(28px, 5vw, 80px); align-items: start; padding-top: clamp(28px, 4vw, 56px); }
