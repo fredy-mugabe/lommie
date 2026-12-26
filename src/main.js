@@ -7,7 +7,6 @@ import { CASHTAG, SHIPPING_USD, PRODUCTS, SIZES } from "./catalog.js";
 const RWF_PER_USD = 1450;   // rate used when a visitor switches to RWF — set your own
 
 const DESC = {
-  knit: ["Soft brushed fuzzy knit", "Embroidered script logo on the chest", "Large star mark on the back", "Relaxed fit with dropped shoulders"],
   zip: ["Heavyweight washed fleece", "Paint splatter details", "Two-way metal zip", "Boxy fit — size up for extra room"],
   polo: ["Heavy cotton piqué", "Embroidered script logo", "Ribbed cuffs, button placket", "Regular fit"],
   tee: ["300 GSM heavy cotton", "Full back print and printed sleeves", "Oversized boxy fit", "Size down for a regular fit"],
@@ -20,17 +19,17 @@ const DESC = {
 
 
 const CATEGORIES = [
-  ["all", "All"], ["tee", "Faith tees"], ["logotee", "Logo tees"], ["new", "New in"], ["knit", "Knitwear"], ["hoodie", "Hoodies"], ["pants", "Track pants"],
+  ["all", "All"], ["tee", "Faith tees"], ["logotee", "Logo tees"], ["new", "New in"], ["hoodie", "Hoodies"], ["pants", "Track pants"],
 ];
 
 // products in the hero card stack, and the glow colour each one gives the page
-const HERO = ["tee-cross-black", "tee-walk-black", "knit-green", "hoodie-star-red", "pants-purple", "tee-walk-white", "pants-green"];
+const HERO = ["tee-cross-black", "tee-walk-black", "hoodie-zip-blue", "hoodie-star-red", "pants-purple", "tee-walk-white", "pants-green"];
 const DEFAULT_ACCENT = "#ff4d2e";
 const ACCENT = {
   "tee-cross-black": "#cfd3dc", "tee-cross-white": "#e4e4e4",
   "tee-arch-red": "#ff2a2a", "tee-arch-brown": "#a86a4c", "tee-arch-black": "#b4b4bc", "tee-arch-white": "#e6e6ea",
   "tee-walk-black": "#b9b9c4", "tee-walk-white": "#e9dcbd",
-  "knit-green": "#3ddc3a", "hoodie-star-red": "#ff3b30", "hoodie-star-black": "#c4c4cc",
+  "hoodie-star-red": "#ff3b30", "hoodie-star-black": "#c4c4cc",
   "hoodie-zip-brown": "#b5654a", "hoodie-zip-red": "#ff2d4f", "hoodie-zip-black": "#b8b8c8", "hoodie-zip-blue": "#4f8bff", "hoodie-zip-pink": "#ff3fa8",
   "pants-purple": "#8b5cf6", "pants-green": "#22c55e", "pants-black": "#9ca3af", "pants-red": "#ef4444",
 };
@@ -135,7 +134,7 @@ function homeView() {
   <section class="wrap block">
     <div class="block-head" data-reveal data-ghost="WORN"><h2>Collections</h2></div>
     <div class="collections">
-      ${[["tee", "Faith Tees", "images/tee-walk-white.jpg"], ["pants", "Track Pants", "images/pants-purple.jpg"], ["knit", "Fuzzy Knit", "images/knit-green-script.jpg"]]
+      ${[["tee", "Faith Tees", "images/tee-walk-white.jpg"], ["pants", "Track Pants", "images/pants-purple.jpg"], ["hoodie", "Hoodies", "images/hoodie-zip-blue.webp"]]
         .map(([c, t, img], i) => `
         <a class="coll" href="#/shop?c=${c}" data-reveal style="--d:${i}">
           <img ${picSet(img, "(max-width: 760px) 100vw, 33vw")} alt="" loading="lazy">

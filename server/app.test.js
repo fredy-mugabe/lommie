@@ -27,7 +27,7 @@ function setup({ failMail = false } = {}) {
   return { store, sent, app, call, admin };
 }
 const form = (over = {}) => ({
-  items: [{ id: "tee-cross-black", size: "M", qty: 2 }, { id: "knit-green", size: "L", qty: 1 }],
+  items: [{ id: "tee-cross-black", size: "M", qty: 2 }, { id: "hoodie-zip-blue", size: "L", qty: 1 }],
   contact: { email: "buyer@example.com", phone: "+1 602 555 0100" },
   ship: { name: "Test Buyer", address: "1 Test St", city: "Phoenix", state: "AZ", zip: "85001", country: "United States" },
   ...over,
@@ -35,15 +35,15 @@ const form = (over = {}) => ({
 
 test("an order is priced from the catalog, not from the browser", async () => {
   const { call, store } = setup();
-  const r = await call("POST", "/api/orders", form({ items: [{ id: "tee-cross-black", size: "M", qty: 2, price: 0.01 }, { id: "knit-green", size: "L", qty: 1, price: 1 }] }));
+  const r = await call("POST", "/api/orders", form({ items: [{ id: "tee-cross-black", size: "M", qty: 2, price: 0.01 }, { id: "hoodie-zip-blue", size: "L", qty: 1, price: 1 }] }));
   assert.equal(r.status, 201);
   assert.match(r.data.no, /^LOM-[2-9A-HJ-NP-Z]{6}$/);
-  assert.equal(r.data.total, 200);
-  assert.equal(r.data.payLink, "https://cash.app/$ChanceByiringiro1/200.00");
+  assert.equal(r.data.total, 184);
+  assert.equal(r.data.payLink, "https://cash.app/$ChanceByiringiro1/184.00");
   assert.ok(r.data.token.length >= 30);
   const saved = await store.get("orders/" + r.data.no);
   assert.equal(saved.status, "awaiting_payment");
-  assert.equal(saved.total, 20000);
+  assert.equal(saved.total, 18400);
   assert.ok(!JSON.stringify(saved).includes(r.data.token), "the token itself is never stored");
   assert.ok(!("tokenHash" in r.data));
 });
@@ -123,7 +123,7 @@ test("'I've sent the payment' emails the owner and the customer once", async () 
   assert.deepEqual(p.data.emailed, { owner: true, customer: true });
   assert.equal(sent.length, 2);
   const owner = sent.find(m => m.to === "owner@example.com"), customer = sent.find(m => m.to === "buyer@example.com");
-  assert.match(owner.subject, new RegExp(`New order ${a.data.no} · \\$200\\.00`));
+  assert.match(owner.subject, new RegExp(`New order ${a.data.no} · \\$184\\.00`));
   assert.deepEqual(owner.replyTo, { name: "<b>Eve</b> Buyer", address: "buyer@example.com" });
   assert.ok(owner.html.includes("&lt;b&gt;Eve&lt;/b&gt;") && !owner.html.includes("<b>Eve"), "customer text is escaped");
   assert.ok(owner.html.includes("http://shop.test/admin.html"));
