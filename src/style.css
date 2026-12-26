@@ -374,6 +374,15 @@ svg { stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round
 .pay pre { font: 14px/1.6 Inter, system-ui, sans-serif; white-space: pre-wrap; overflow-wrap: anywhere; padding: 16px; border-radius: 14px; border: 1px solid var(--line); background: rgba(17, 17, 17, .8); margin-bottom: 14px; }
 .pay-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .pay > .link-line { display: inline-block; margin-top: 20px; }
+.cash-badge.zelle { background: #6d1ed4; color: #fff; }
+.pay-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+.pay-tabs label { position: relative; display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--line2); border-radius: 14px; color: var(--ink); font-weight: 600; cursor: pointer; transition: border-color .2s, background .2s; }
+.pay-tabs label:has(:checked) { border-color: var(--ink); background: rgba(255, 255, 255, .07); }
+.pay-tabs label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
+.pay-tabs input { position: absolute; opacity: 0; inset: 0; pointer-events: none; }
+.pay-tabs .cash-badge { width: 34px; height: 34px; font-size: 18px; border-radius: 10px; }
+.pay-step [data-method] { margin-top: 20px; }
+.zelle-qr { display: block; width: 220px; height: 220px; margin-top: 16px; border-radius: 14px; background: #fff; }
 .btn-cash { background: #00d64f; color: #06240f; font-weight: 700; }
 .btn-cash::before { background: #3dee7f; }
 .co-empty { display: grid; justify-items: center; gap: 18px; text-align: center; }

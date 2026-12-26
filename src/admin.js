@@ -1,4 +1,5 @@
 /* The owner's orders page (admin.html). Talks to /api/admin/... with the admin password. */
+import { payBy } from "./catalog.js";
 const root = document.getElementById("root");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const money = c => "$" + (c / 100).toFixed(2);
@@ -76,7 +77,7 @@ function orderCard(o) {
       <span class="muted">${when(o.createdAt)}</span>
       <strong>${money(o.total)}</strong>
     </div>
-    ${o.status === "payment_claimed" ? `<p class="hint">The customer says they sent ${money(o.total)}. Find it in Cash App (note: ${esc(o.no)}) before you mark it paid.</p>` : ""}
+    ${o.status === "payment_claimed" ? `<p class="hint">The customer says they sent ${money(o.total)}. Find it in ${payBy(o.method).app} (note: ${esc(o.no)}) before you mark it paid.</p>` : ""}
     <div class="cols">
       <div><h3>Items</h3>${o.items.map(l => `<div>${l.qty} × ${esc(l.name)} · ${esc(l.size)}</div>`).join("")}</div>
       <div><h3>Ship to</h3>${[s.name, s.address, `${s.city}, ${s.state} ${s.zip}`, s.country].map(esc).join("<br>")}</div>

@@ -1,7 +1,7 @@
 /* ============================================================
    SHOP SETTINGS — products and prices live in src/catalog.js.
    ============================================================ */
-import { CASHTAG, SHIPPING_USD, PRODUCTS, SIZES } from "./catalog.js";
+import { SHIPPING_USD, PRODUCTS, SIZES, ZELLE, payBy } from "./catalog.js";
 
 
 const RWF_PER_USD = 1450;   // rate used when a visitor switches to RWF — set your own
@@ -281,7 +281,7 @@ function checkoutView() {
         ${field("country", "Country", "country-name", 'required maxlength="60" value="United States"')}
       </div>
       <h2>Payment</h2>
-      <div class="pay-method"><i class="cash-badge">$</i><div><strong>Cash App</strong><span class="muted">You'll pay ${CASHTAG} in the next step.</span></div></div>
+      <div class="pay-method"><i class="cash-badge">$</i><i class="cash-badge zelle">Z</i><div><strong>Cash App or Zelle</strong><span class="muted">You'll choose and pay in the next step.</span></div></div>
       <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
       <p class="form-error" id="coError" role="alert" hidden></p>
       <button class="btn btn-solid full" type="submit">Continue to payment</button>
@@ -296,22 +296,35 @@ function payView() {
   <section class="wrap block co-empty">
     <span class="mark"></span>
     <h1>Thank you, ${esc(o.to.name.split(" ")[0])}</h1>
-    <p>Order <strong>${esc(o.no)}</strong> will be confirmed once we see your ${usd(o.total)} payment on Cash App. Keep your Cash App receipt.</p>
+    <p>Order <strong>${esc(o.no)}</strong> will be confirmed once we see your ${usd(o.total)} payment on ${payBy(o.method).app}. Keep your ${payBy(o.method).app} receipt.</p>
     ${o.emailed && o.emailed.customer ? `<p class="notice ok">We emailed a confirmation to ${esc(o.to.email)}.</p>`
       : `<p class="notice">Your order is saved. Keep your order number <strong>${esc(o.no)}</strong> in case you need to contact us.</p>`}
     <a class="btn btn-solid" href="#/shop">Keep shopping</a>
   </section>`;
+  const zelle = o.method === "zelle";
   return `
   <section class="wrap pay">
     ${coSteps(2)}
     <span class="eyebrow">Order ${esc(o.no)}</span>
     <h1>Pay ${usd(o.total)}</h1>
-    <p>Your order is saved. Pay with Cash App, then tell us you've paid.</p>
+    <p>Your order is saved. Pay with Cash App or Zelle, then tell us you've paid.</p>
     <div class="pay-step"><b>1</b><div>
-      <h2>Pay with Cash App</h2>
-      <p>Send exactly <strong>${usd(o.total)}</strong> to <strong>${esc(o.cashtag)}</strong> and write your order number in the note:</p>
+      <h2>Choose how to pay</h2>
+      <div class="pay-tabs" role="radiogroup" aria-label="Payment method">
+        <label><input type="radio" name="method" value="cash"${zelle ? "" : " checked"}><i class="cash-badge">$</i>Cash App</label>
+        <label><input type="radio" name="method" value="zelle"${zelle ? " checked" : ""}><i class="cash-badge zelle">Z</i>Zelle</label>
+      </div>
+      <p>Write your order number in the payment note:</p>
       <div class="pay-actions"><code class="order-no" id="orderNo">${esc(o.no)}</code><button class="btn btn-line" id="copyOrder">Copy</button></div>
+      <div data-method="cash"${zelle ? " hidden" : ""}>
+      <p>Send exactly <strong>${usd(o.total)}</strong> to <strong>${esc(o.cashtag)}</strong>.</p>
       <a class="btn btn-cash full" id="cashBtn" href="${esc(o.payLink)}" target="_blank" rel="noopener noreferrer">Pay ${usd(o.total)} with Cash App</a>
+      </div>
+      <div data-method="zelle"${zelle ? "" : " hidden"}>
+        <p>In your bank's app, open Zelle and send exactly <strong>${usd(o.total)}</strong> to this number, or scan the code. Check that the name shown is <strong>${esc(ZELLE.name)}</strong>.</p>
+        <div class="pay-actions"><code class="order-no" id="zelleNo">${esc(ZELLE.phone)}</code><button class="btn btn-line" id="copyZelle">Copy</button></div>
+        <img class="zelle-qr" src="${ZELLE.qr}" width="220" height="220" alt="Zelle QR code to pay ${esc(ZELLE.name)} at ${esc(ZELLE.phone)}">
+      </div>
     </div></div>
     <div class="pay-step"><b>2</b><div>
       <h2>Tell us you've paid</h2>
@@ -346,7 +359,7 @@ function bindCheckout() {
         ship: { name: to.name, address: to.address, city: to.city, state: to.state, zip: to.zip, country: to.country },
         website: v.website || "",
       });
-      saveOrder({ no: r.no, token: r.token, items: r.items, total: r.total, payLink: r.payLink, cashtag: r.cashtag, to, sig });
+      saveOrder({ no: r.no, token: r.token, items: r.items, total: r.total, payLink: r.payLink, cashtag: r.cashtag, method: order && !order.sent ? order.method : undefined, to, sig });
       // the address may already say #/pay when the cart changed on the payment page
       if (location.hash === "#/pay") { render(); scrollTo({ top: 0, behavior: "instant" }); } else location.hash = "#/pay";
     } catch (x) {
@@ -356,25 +369,31 @@ function bindCheckout() {
 }
 
 function bindPay() {
-  const copy = $("#copyOrder");
-  if (copy) copy.onclick = async () => {
-    try { await navigator.clipboard.writeText(order.no); toast("Order number copied"); }
+  const copyBtn = (btn, box, name) => { if ($(btn)) $(btn).onclick = async () => {
+    try { await navigator.clipboard.writeText($(box).textContent); toast(`${name} copied`); }
     catch {
       // phones on a plain http address have no clipboard API: select the text and use the older copy command
-      getSelection().selectAllChildren($("#orderNo"));
+      getSelection().selectAllChildren($(box));
       let ok = false;
       try { ok = document.execCommand("copy"); } catch {}
       if (ok) getSelection().removeAllRanges();
-      toast(ok ? "Order number copied" : "Number selected — copy it from the menu");
+      toast(ok ? `${name} copied` : "Number selected — copy it from the menu");
     }
-  };
+  }; };
+  copyBtn("#copyOrder", "#orderNo", "Order number");
+  copyBtn("#copyZelle", "#zelleNo", "Zelle number");
+  // the chosen way to pay is remembered, and sent with "I've sent the payment"
+  document.querySelectorAll('.pay-tabs input').forEach(i => i.onchange = () => {
+    saveOrder({ ...order, method: i.value });
+    document.querySelectorAll("[data-method]").forEach(d => d.hidden = d.dataset.method !== i.value);
+  });
   const paid = $("#paidBtn");
   if (paid) paid.onclick = async () => {
     if (paid.disabled) return;
     const err = $("#payError");
     showError(err, ""); busy(paid, "Sending…");
     try {
-      const r = await api(`orders/${encodeURIComponent(order.no)}/paid`, { token: order.token });
+      const r = await api(`orders/${encodeURIComponent(order.no)}/paid`, { token: order.token, method: order.method || "cash" });
       saveOrder({ ...order, sent: true, emailed: r.emailed });
       cart = []; saveCart(); renderCart(); render(); scrollTo({ top: 0, behavior: "instant" });
     } catch (x) {

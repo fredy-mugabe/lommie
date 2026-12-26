@@ -12,7 +12,7 @@ The shop now has a real backend:
   - **Cancel** and **Reopen** change the status without emailing anyone.
 - **The footer email list** saves addresses. The orders page can copy them all.
 
-The site cannot see Cash App, so always check that the money arrived before you click **Payment received**.
+Customers choose Cash App or Zelle; the email and the orders page say which one to check. The site cannot see either account, so always check that the money arrived before you click **Payment received**.
 
 ## 1. Make a Gmail app password (about 3 minutes)
 
@@ -59,6 +59,6 @@ The site is on Vercel: <https://lommie-sage.vercel.app>. In <https://vercel.com>
 
 ## Good to know
 
-- **Cash App** works for customers in the US. Buyers abroad need another way to pay.
+- **Cash App and Zelle** work for customers in the US. Buyers abroad need another way to pay.
 - **Gmail can send about 500 emails a day**, plenty for a small shop.
 - **To change a price or add a product**, edit `src/catalog.js`. The shop and the server both use it.

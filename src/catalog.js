@@ -6,6 +6,14 @@
    ============================================================ */
 
 export const CASHTAG = "$ChanceByiringiro1";   // the Cash App account that receives payments
+// the Zelle account that receives payments; public/images/zelle-qr.svg holds the same name and number
+export const ZELLE = { name: "CHANCE", phone: "602-818-8302", qr: "images/zelle-qr.svg" };
+// the ways to pay: "app" is where the money arrives, "to" is who receives it
+export const PAY = {
+  cash: { app: "Cash App", to: CASHTAG },
+  zelle: { app: "Zelle", to: `${ZELLE.name} (${ZELLE.phone})` },
+};
+export const payBy = method => PAY[Object.hasOwn(PAY, method || "") ? method : "cash"];
 export const SHIPPING_USD = 0;                 // flat shipping fee added at checkout (0 = included in the price)
 
 export const PRODUCTS = [

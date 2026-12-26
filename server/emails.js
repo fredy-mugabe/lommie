@@ -1,4 +1,5 @@
 /* The emails the shop sends. Everything the customer typed is escaped before it goes into the HTML. */
+import { payBy } from "../src/catalog.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const money = c => "$" + (c / 100).toFixed(2);
@@ -25,34 +26,35 @@ const addressHtml = s => `<p style="margin:0">${[s.name, ...address(s)].map(esc)
 const addressText = s => [s.name, ...address(s)].join("\n");
 
 // sent when the customer clicks "I've sent the payment"
-export function orderEmails(o, { ownerEmail, adminUrl, cashtag }) {
+export function orderEmails(o, { ownerEmail, adminUrl }) {
+  const pay = payBy(o.method);
   const c = o.contact, s = o.ship;
   const owner = {
     to: ownerEmail,
     replyTo: { name: s.name, address: c.email },
-    subject: `New order ${o.no} · ${money(o.total)} · check Cash App`,
+    subject: `New order ${o.no} · ${money(o.total)} · check ${pay.app}`,
     html: layout(`New order ${o.no}`, `
 <p style="background:#fff6d6;border:1px solid #f1d77a;padding:12px;border-radius:8px;margin:0 0 8px">
-<strong>${esc(s.name)} says they sent ${money(o.total)} to ${esc(cashtag)}.</strong><br>
-Check Cash App for this payment (the note should say ${o.no}) before you ship.</p>
+<strong>${esc(s.name)} says they sent ${money(o.total)} to ${esc(pay.to)}.</strong><br>
+Check ${pay.app} for this payment (the note should say ${o.no}) before you ship.</p>
 ${itemsTable(o)}
 <h2 style="font-size:15px;margin:16px 0 6px">Ship to</h2>${addressHtml(s)}
 <h2 style="font-size:15px;margin:16px 0 6px">Customer</h2>
 <p style="margin:0">${esc(c.email)}${c.phone ? "<br>" + esc(c.phone) : ""}</p>
 <p style="margin:20px 0 0"><a href="${esc(adminUrl)}" style="background:#0b0b0c;color:#fff;padding:10px 16px;border-radius:999px;text-decoration:none">Open orders</a></p>
 <p style="color:#777;font-size:13px;margin:16px 0 0">Reply to this email to write to the customer.</p>`),
-    text: `New order ${o.no}\n\n${s.name} says they sent ${money(o.total)} to ${cashtag}. Check Cash App for this payment (the note should say ${o.no}) before you ship.\n\n${itemsText(o)}\n\nShip to:\n${addressText(s)}\n\nCustomer: ${c.email}${c.phone ? ", " + c.phone : ""}\n\nOrders: ${adminUrl}`,
+    text: `New order ${o.no}\n\n${s.name} says they sent ${money(o.total)} to ${pay.to}. Check ${pay.app} for this payment (the note should say ${o.no}) before you ship.\n\n${itemsText(o)}\n\nShip to:\n${addressText(s)}\n\nCustomer: ${c.email}${c.phone ? ", " + c.phone : ""}\n\nOrders: ${adminUrl}`,
   };
   const customer = {
     to: c.email,
     replyTo: ownerEmail,
     subject: `We got your LOMMIE order ${o.no}`,
     html: layout(`Thank you, ${first(s.name)}`, `
-<p style="margin:0">We got your order <strong>${o.no}</strong>. We'll confirm it as soon as we see your ${money(o.total)} Cash App payment to ${esc(cashtag)}.</p>
+<p style="margin:0">We got your order <strong>${o.no}</strong>. We'll confirm it as soon as we see your ${money(o.total)} ${pay.app} payment to ${esc(pay.to)}.</p>
 ${itemsTable(o)}
 <h2 style="font-size:15px;margin:16px 0 6px">Shipping to</h2>${addressHtml(s)}
 <p style="color:#777;font-size:13px;margin:20px 0 0">Questions? Just reply to this email.</p>`),
-    text: `Thank you, ${first(s.name)}\n\nWe got your order ${o.no}. We'll confirm it as soon as we see your ${money(o.total)} Cash App payment to ${cashtag}.\n\n${itemsText(o)}\n\nShipping to:\n${addressText(s)}\n\nQuestions? Just reply to this email.`,
+    text: `Thank you, ${first(s.name)}\n\nWe got your order ${o.no}. We'll confirm it as soon as we see your ${money(o.total)} ${pay.app} payment to ${pay.to}.\n\n${itemsText(o)}\n\nShipping to:\n${addressText(s)}\n\nQuestions? Just reply to this email.`,
   };
   return { owner, customer };
 }

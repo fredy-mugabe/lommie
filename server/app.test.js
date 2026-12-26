@@ -140,6 +140,21 @@ test("'I've sent the payment' emails the owner and the customer once", async () 
   assert.notEqual(edit.data.no, a.data.no);
 });
 
+test("the emails name the way the customer paid", async () => {
+  for (const [method, app, to, saved] of [["zelle", "Zelle", "CHANCE (602-818-8302)", "zelle"], ["cash", "Cash App", "$ChanceByiringiro1", "cash"], [undefined, "Cash App", "$ChanceByiringiro1", "cash"], ["constructor", "Cash App", "$ChanceByiringiro1", "cash"]]) {
+    const { call, sent, store } = setup();
+    const a = await call("POST", "/api/orders", form());
+    assert.equal((await call("POST", `/api/orders/${a.data.no}/paid`, { token: a.data.token, method })).status, 200);
+    assert.equal((await store.get("orders/" + a.data.no)).method, saved);
+    assert.equal(sent.length, 2);
+    assert.ok(sent.find(m => m.to === "owner@example.com").subject.endsWith("check " + app));
+    for (const m of sent) for (const body of [m.html, m.text]) {
+      assert.ok(body.includes(app) && body.includes(to));
+      assert.ok(!body.includes(app === "Zelle" ? "Cash App" : "Zelle"));
+    }
+  }
+});
+
 test("a wrong token or order number cannot mark an order paid", async () => {
   const { call, sent } = setup();
   const a = await call("POST", "/api/orders", form());

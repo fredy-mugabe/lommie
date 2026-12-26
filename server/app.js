@@ -10,7 +10,7 @@
      env    – ADMIN_PASSWORD, OWNER_EMAIL
    ============================================================ */
 import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
-import { CASHTAG, PRODUCTS, SHIPPING_USD, SIZES } from "../src/catalog.js";
+import { CASHTAG, PAY, PRODUCTS, SHIPPING_USD, SIZES } from "../src/catalog.js";
 import { orderEmails, statusEmail } from "./emails.js";
 
 const byId = new Map(PRODUCTS.map(p => [p.id, p]));
@@ -157,12 +157,13 @@ export function createApp({ store, mailer = null, env = {}, now = () => new Date
     if (o.status === "cancelled") throw new HttpError(409, "This order was cancelled. Please contact us.");
     if (o.status === "awaiting_payment") {
       const at = now().toISOString();
-      o = { ...o, status: "payment_claimed", updatedAt: at, history: [...o.history, { at, status: "payment_claimed", by: "customer" }] };
+      const method = typeof body.method === "string" && Object.hasOwn(PAY, body.method) ? body.method : "cash";
+      o = { ...o, method, status: "payment_claimed", updatedAt: at, history: [...o.history, { at, status: "payment_claimed", by: "customer" }] };
       await store.set(key(no), o);
     }
     // send each email once; a retry only resends the ones that failed
     if (o.status === "payment_claimed" && !(o.emails.owner && o.emails.customer)) {
-      const mail = orderEmails(o, { ownerEmail, adminUrl: origin + "/admin.html", cashtag: CASHTAG });
+      const mail = orderEmails(o, { ownerEmail, adminUrl: origin + "/admin.html" });
       const [owner, customer] = await Promise.all([
         o.emails.owner || send(mail.owner),
         o.emails.customer || send(mail.customer),
